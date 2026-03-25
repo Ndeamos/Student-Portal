@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Login - RHIBMSCARE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .auth-container {
+            max-width: 420px;
+            width: 100%;
+        }
+        
+        .auth-header h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .auth-header p {
+            color: #7f8c8d;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-footer {
+            margin-top: 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1><i class="fas fa-graduation-cap"></i> RHIBMSCARE</h1>
+            <p>RHIBMS UNIVERSITY INSTITUTE-BUEA</p>
+            <h2>Student Login</h2>
+        </div>
+        
+        <form id="loginForm" class="auth-form">
+            <div id="errorMessage" class="error-message"></div>
+            
+            <div class="form-group">
+                <label for="studentId">Student ID</label>
+                <input type="text" id="studentId" class="form-control" placeholder="Enter your student ID" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div style="position: relative;">
+                    <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group" style="text-align: right; margin-top: -0.5rem;">
+                <a href="#" style="font-size: 0.9rem; color: #4a90e2;">Forgot password?</a>
+            </div>
+            
+            <button type="submit" class="btn-auth">
+                <span class="btn-text">Login</span>
+                <i class="fas fa-sign-in-alt"></i>
+            </button>
+            
+            <div class="form-footer">
+                Don't have an account? <a href="register.html">Register here</a>
+                <br><br>
+                <a href="index.html" style="color: #667eea;"><i class="fas fa-home"></i> Back to Home</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/login.js"></script>
+
+    <script type="module">
+  // 1. Import the necessary tools
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+  // 2. Your specific project config (from your screenshot)
+  const firebaseConfig = {
+    apiKey: "AIzaSyCZGHliopUS7WxEJGqUT50LOXarzdVlSOs",
+    authDomain: "rhibms-2026.firebaseapp.com",
+    projectId: "rhibms-2026",
+    storageBucket: "rhibms-2026.firebasestorage.app",
+    messagingSenderId: "406457534660",
+    appId: "1:406457534660:web:87417d341585e6dafb6191"
+  };
+
+  // 3. Initialize connection
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // 4. THE ACTION: Hook into your button
+  // IMPORTANT: Ensure your button in HTML has id="registerBtn"
+  const registerBtn = document.getElementById('registerBtn');
+
+  registerBtn.addEventListener('click', async (e) => {
+    e.preventDefault(); // Stop page refresh
+
+    // Get values from your input fields (Check your HTML IDs match these!)
+    const name = document.getElementById('fullName').value;
+    const email = document.getElementById('emailAddress').value;
+
+    try {
+      // 5. Send data to the "users" collection you see in your console
+      const docRef = await addDoc(collection(db, "users"), {
+        name: name,
+        email: email,
+        createdAt: serverTimestamp()
+      });
+
+      console.log("Document saved with ID: ", docRef.id);
+      alert("Registration Successful! Check your Firebase Console now.");
+      
+    } catch (error) {
+      console.error("Error saving data: ", error);
+      alert("Registration failed. Check the browser console (F12) for details.");
+    }
+  });
+</script>
+</body>
+</html>

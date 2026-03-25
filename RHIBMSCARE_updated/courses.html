@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Toastr CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Loading Indicator */
+        .loading-indicator {
+            text-align: center;
+            padding: 2rem;
+            margin: 2rem 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 1rem;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* No Courses Message */
+        .no-courses-message {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin: 2rem 0;
+        }
+        
+        .no-courses-message i {
+            font-size: 3rem;
+            color: #95a5a6;
+            margin-bottom: 1rem;
+        }
+        
+        .no-courses-message h3 {
+            color: #2c3e50;
+            margin: 0.5rem 0;
+        }
+        
+        .no-courses-message p {
+            color: #7f8c8d;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Academic Info */
+        .academic-info {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-top: 0.25rem;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        /* Header Actions */
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        /* Credits Summary */
+        .credits-summary {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .summary-label {
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+        
+        .summary-value {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+        
+        .summary-actions {
+            display: flex;
+            gap: 1rem;
+            margin-left: auto;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            padding: 1.25rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #95a5a6;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+        
+        .selected-courses-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 1rem;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            padding: 0.5rem;
+        }
+        
+        .selected-course-item {
+            padding: 0.5rem;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .selected-course-item:last-child {
+            border-bottom: none;
+        }
+        
+        .selected-course-code {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .selected-course-title {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .selected-course-credits {
+            font-weight: 600;
+            color: #3498db;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .credits-summary {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .summary-actions {
+                width: 100%;
+                margin-top: 1rem;
+                justify-content: flex-end;
+            }
+            
+            .header-actions {
+                margin-top: 1rem;
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+        /* Additional styles specific to courses page */
+        .page-title {
+            color: #2d3748;
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .courses-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .page-title {
+            font-size: 24px;
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            align-items: start;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--secondary-color);
+        }
+
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            transition: all 0.2s ease-in-out;
+            border: 1px solid #e2e8f0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            border-color: var(--primary-color);
+        }
+
+        .course-header {
+            background: linear-gradient(135deg, var(--primary-color), #3a7bc8);
+            color: white;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(15deg);
+            transition: all 0.3s ease;
+        }
+
+        .course-card:hover .course-header::before {
+            transform: rotate(15deg) translateX(100%);
+        }
+
+        .course-code {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .course-credits {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .course-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .course-title {
+            font-size: 17px;
+            font-weight: 600;
+            /* color: var(--secondary-color); */
+            color: #030303 !important;
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #666;
+            margin: 15px 0;
+            padding: 12px 0;
+            border-top: 1px dashed #eee;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .course-department, .course-level {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .course-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0 0;
+            margin-top: auto;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+
+        .btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: #357abd;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(74, 144, 226, 0.1);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+            box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .registration-summary {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .summary-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        .summary-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .selected-courses {
+            margin-top: 15px;
+        }
+
+        .selected-course {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+        }
+
+        .selected-course:last-child {
+            border-bottom: none;
+        }
+
+        .course-remove {
+            color: var(--danger-color);
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 16px;
+        }
+
+        .no-courses {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .no-courses i {
+            font-size: 48px;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--secondary-color);
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        /* Sidebar Toggle for Mobile */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1100;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+                box-shadow: 4px 0 25px rgba(0, 0, 0, 0.2);
+            }
+
+            .sidebar-toggle {
+                display: flex;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .filter-group {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 15px;
+            }
+
+            .summary-stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body data-student-id="">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-graduation-cap"></i> RHIBMSCARE</h2>
+        </div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="profile.html"><i class="fas fa-user"></i> <span>My Profile</span></a></li>
+            <li class="active"><a href="courses.html"><i class="fas fa-book"></i> <span>Course Registration</span></a></li>
+            <li><a href="ticket-history.html"><i class="fas fa-ticket-alt"></i> <span>Support Tickets</span></a></li>
+            <li><a href="account-settings.html"><i class="fas fa-cog"></i> <span>Account Settings</span></a></li>
+                <li>
+                    <a href="found-it.html">
+                        <i class="fas fa-search-location"></i>
+                        <span>Found It!</span>
+                    </a>
+                </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <!-- Top Bar -->
+          <!-- Top Bar -->
+           <header class="top-bar">
+                <div class="top-bar-right">
+                    <div class="profile-dropdown">
+                        <div class="profile-info" id="profileDropdown">
+                            <div class="profile-avatar" id="profileAvatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="profile-details">
+                                <h3 id="userFullName">Loading...</h3>
+                                <p id="userEmail">user@example.com</p>
+                            </div>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu" id="dropdownMenu">
+                            <ul class="dropdown-links">
+                                <li><a href="profile.html"><i class="fas fa-user"></i> View Profile</a></li>
+                                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+
+        <div class="courses-container">
+            <div class="page-header">
+                <div>
+                    <h1><i class="fas fa-book"></i> Course Registration</h1>
+                    <p class="academic-info">
+                        <span id="currentAcademicYear">2024/2025</span> • 
+                        <span id="currentSemester">First Semester</span>
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <span id="academicYearDisplay" class="badge bg-primary">2024/2025</span>
+                    <span id="semesterDisplay" class="badge bg-secondary">First Semester</span>
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading courses...</p>
+            </div>
+            
+            <!-- No Courses Message -->
+            <div id="noCourses" class="no-courses-message" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h3>No courses found</h3>
+                <p>Try adjusting your filters or search term</p>
+                <button class="btn btn-secondary" onclick="document.querySelector('#programFilter').selectedIndex = 0; filterCourses();">
+                    Clear Filters
+                </button>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filters">
+                <!-- Dropdowns will be dynamically populated by courses.js -->
+            </div>
+
+            <!-- Total Credits Display -->
+            <div class="credits-summary">
+                <div class="summary-item">
+                    <span class="summary-label">Selected Courses:</span>
+                    <span id="selectedCount" class="summary-value">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Credits:</span>
+                    <span id="creditsCount" class="summary-value">0</span>
+                </div>
+                <div class="summary-actions">
+                    <!-- <button id="clearSelection" class="btn btn-outline">
+                        <i class="fas fa-times"></i> Clear All
+                    </button> -->
+                    <button id="registerBtn" class="btn btn-primary" disabled>
+                        <i class="fas fa-check"></i> Register Selected Courses
+                    </button>
+                </div>
+                    <h3 style="margin: 0 0 5px 0; color: #2d3748; font-size: 16px;">Selected Courses</h3>
+                    <p style="margin: 0; color: #4a5568; font-size: 14px;">Total Credits: <span id="totalCredits">0</span></p>
+                </div>
+                
+            </div>
+
+            <div id="loadingIndicator" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading courses...</p>
+            </div>
+
+            <div id="coursesList" class="courses-grid">
+                <!-- Courses will be dynamically loaded here -->
+            </div>
+
+            <div id="noCourses" class="no-courses" style="display: none;">
+                <i class="fas fa-book-open"></i>
+                <h3>No courses found</h3>
+                <p>Try adjusting your filters or check back later.</p>
+            </div>
+
+            <div class="registration-summary">
+                <div class="summary-header">
+                    <h3 class="summary-title">Registration Summary</h3>
+                    <div class="summary-stats">
+                        <div class="stat">
+                            <div class="stat-value" id="selectedCount">0</div>
+                            <div class="stat-label">Selected</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="creditsCount">0</div>
+                            <div class="stat-label">Credits</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="selected-courses" id="selectedCoursesList">
+                    <!-- Selected courses will be listed here -->
+                    <p class="text-muted">No courses selected yet</p>
+                </div>
+
+                <div class="mt-4 text-right">
+                    <button id="registerBtn" class="btn btn-primary" disabled>
+                        <i class="fas fa-check-circle"></i> Register Selected Courses
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Course Registration</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>You are about to register for <strong id="modalCourseCount">0</strong> courses 
+                (<strong id="modalCreditCount">0</strong> credits).</p>
+                <p>Please review your selection before proceeding.</p>
+                <div id="selectedCoursesList" class="selected-courses-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelRegistration" class="btn btn-outline">Cancel</button>
+                <button id="confirmRegistration" class="btn btn-primary">Confirm Registration</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+    
+    <!-- Import scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.3.4/axios.min.js"></script>
+    <script src="js/courses.js"></script>
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

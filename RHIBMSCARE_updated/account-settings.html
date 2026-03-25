@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Account Settings - RHIBMSCARE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Add your custom styles here */
+        .settings-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .settings-header {
+            margin-bottom: 2rem;
+        }
+        
+        .settings-tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 2rem;
+        }
+        
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .tab.active {
+            color: #4a90e2;
+            border-bottom-color: #4a90e2;
+        }
+        
+        .settings-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .settings-card h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-col {
+            flex: 1;
+        }
+        
+        .btn {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #3a7bc8;
+        }
+        
+        .btn-outline {
+            background: none;
+            border: 1px solid #4a90e2;
+            color: #4a90e2;
+        }
+        
+        .btn-outline:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        
+        .avatar-upload {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 2rem;
+            overflow: hidden;
+        }
+        
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .avatar-upload-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .privacy-settings {
+            margin-top: 2rem;
+        }
+        
+        .privacy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .privacy-item:last-child {
+            border-bottom: none;
+        }
+        
+        .privacy-item-info h4 {
+            margin: 0 0 0.25rem 0;
+            color: #333;
+        }
+        
+        .privacy-item-info p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #4a90e2;
+        }
+        
+        input:focus + .slider {
+            box-shadow: 0 0 1px #4a90e2;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .danger-zone {
+            border: 1px solid #ffebee;
+            border-radius: 8px;
+            padding: 2rem;
+            background-color: #fff5f5;
+            margin-top: 3rem;
+        }
+        
+        .danger-zone h3 {
+            color: #dc3545;
+            margin-top: 0;
+        }
+        
+        .danger-zone p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Toast notification styles */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 4px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            transform: translateX(120%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast.success {
+            background-color: #28a745;
+        }
+        
+        .toast.error {
+            background-color: #dc3545;
+        }
+        
+        .toast.warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .toast i {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>RHIBMSCARE</h2>
+                <p>RHIBMS UNIVERSITY-BUEA</p>
+            </div>
+            <ul class="nav-links">
+                <li>
+                    <a href="dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="courses.html">
+                        <i class="fas fa-book"></i>
+                        <span>My Courses</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="account-settings.html">
+                        <i class="fas fa-cog"></i>
+                        <span>Account Settings</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="found-it.html">
+                        <i class="fas fa-search-location"></i>
+                        <span>Found It!</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-right">
+                    <div class="profile-dropdown">
+                        <div class="profile-info">
+                            <div class="profile-avatar" id="profileAvatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="profile-details">
+                                <h3 id="userFullName">Loading...</h3>
+                                <p id="userEmail">user@example.com</p>
+                            </div>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="settings-container">
+                <div class="settings-header">
+                    <h1>Account Settings</h1>
+                    <p>Manage your account settings and preferences</p>
+                </div>
+                
+                <div class="settings-tabs">
+                    <div class="tab active" data-tab="profile">Profile</div>
+                    <div class="tab" data-tab="security">Security</div>
+                    <div class="tab" data-tab="notifications">Notifications</div>
+                </div>
+                
+                <!-- Profile Tab -->
+                <div id="profile" class="settings-card tab-content active">
+                    <h2>Profile Information</h2>
+                    
+                    <div class="avatar-upload">
+                        <div class="avatar-preview" id="avatarPreview">
+                            <img src="" alt="Profile Picture" id="profileImage" style="display: none;">
+                            <i class="fas fa-user" style="font-size: 2.5rem; color: #999;"></i>
+                        </div>
+                        <div class="avatar-upload-actions">
+                            <button class="btn btn-outline" id="changeAvatarBtn">
+                                <i class="fas fa-camera"></i> Change Photo
+                            </button>
+                            <button class="btn btn-outline" id="removeAvatarBtn">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                            <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                        </div>
+                    </div>
+                    
+                    <form id="profileForm">
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="fullName">Full Name</label>
+                                    <input type="text" id="fullName" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="studentId">Student ID</label>
+                                    <input type="text" id="studentId" class="form-control" required readonly>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" id="email" class="form-control" required>
+                                    <small class="text-muted">This is the email address associated with your account</small>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="program">Program</label>
+                                    <input type="text" id="program" class="form-control" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="academicYear">Academic Year</label>
+                                    <input type="text" id="academicYear" class="form-control" readonly>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="semester">Semester</label>
+                                    <input type="text" id="semester" class="form-control" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bio">Bio</label>
+                            <textarea id="bio" class="form-control" rows="4" placeholder="Tell us about yourself"></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                            <button type="button" class="btn btn-outline" id="cancelChanges">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Security Tab -->
+                <div id="security" class="settings-card tab-content" style="display: none;">
+                    <h2>Security Settings</h2>
+                    
+                    <div class="form-group">
+                        <h3>Change Password</h3>
+                        <p>Update your password to secure your account</p>
+                        
+                        <form id="passwordForm">
+                            <div class="form-group">
+                                <label for="currentPassword">Current Password</label>
+                                <input type="password" id="currentPassword" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <div class="form-group">
+                                        <label for="newPassword">New Password</label>
+                                        <input type="password" id="newPassword" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="form-col">
+                                    <div class="form-group">
+                                        <label for="confirmPassword">Confirm New Password</label>
+                                        <input type="password" id="confirmPassword" class="form-control" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <button type="submit" class="btn">
+                                    <i class="fas fa-key"></i> Update Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="danger-zone">
+                        <h3>Danger Zone</h3>
+                        <p>Deleting your account will permanently remove all your data. This action cannot be undone.</p>
+                        <button class="btn btn-danger" id="deleteAccountBtn">
+                            <i class="fas fa-trash"></i> Delete My Account
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Notifications Tab -->
+                <div id="notifications" class="settings-card tab-content" style="display: none;">
+                    <h2>Notification Preferences</h2>
+                    <p>Customize how you receive notifications</p>
+                    
+                    <div class="privacy-settings">
+                        <h3>Email Notifications</h3>
+                        
+                        <div class="privacy-item">
+                            <div class="privacy-item-info">
+                                <h4>Account Alerts</h4>
+                                <p>Important notifications about your account security</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="emailAccountAlertsToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="privacy-item">
+                            <div class="privacy-item-info">
+                                <h4>Course Updates</h4>
+                                <p>Announcements and updates from your courses</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="emailCourseUpdatesToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="privacy-item">
+                            <div class="privacy-item-info">
+                                <h4>Assignment Deadlines</h4>
+                                <p>Reminders about upcoming assignment due dates</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="emailAssignmentDeadlinesToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="privacy-item">
+                            <div class="privacy-item-info">
+                                <h4>Grades and Feedback</h4>
+                                <p>Notifications when new grades or feedback are available</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="emailGradesToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <h3>Push Notifications</h3>
+                        
+                        <div class="privacy-item">
+                            <div class="privacy-item-info">
+                                <h4>Enable Push Notifications</h4>
+                                <p>Receive notifications in your browser</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="pushNotificationsToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="privacy-item">
+                            <div class="privacy-item-info">
+                                <h4>Sound Alerts</h4>
+                                <p>Play a sound when receiving new notifications</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="soundAlertsToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 2rem;">
+                        <button class="btn" id="saveNotificationPrefs">
+                            <i class="fas fa-save"></i> Save Notification Preferences
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Changes saved successfully!</span>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Check if user is logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Load user data
+            loadUserData(currentUser);
+            
+            // Initialize event listeners
+            initEventListeners();
+            
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.style.display = 'none');
+                    
+                    // Add active class to clicked tab and show corresponding content
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(tabId).style.display = 'block';
+                });
+            });
+            
+            // Logout functionality
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                // Remove the currentUser from localStorage
+                localStorage.removeItem('currentUser');
+                // Redirect to login page
+                window.location.href = 'index.html';
+            });
+        });
+        
+        function loadUserData(user) {
+            // Set user info in the top bar
+            document.getElementById('userFullName').textContent = user.fullName || 'User';
+            document.getElementById('userEmail').textContent = user.email || '';
+            
+            // Set profile form data
+            document.getElementById('fullName').value = user.fullName || '';
+            document.getElementById('studentId').value = user.studentId || '';
+            document.getElementById('email').value = user.email || '';
+            document.getElementById('program').value = user.program || '';
+            document.getElementById('academicYear').value = user.academicYear || '';
+            document.getElementById('semester').value = user.semester || '';
+            document.getElementById('bio').value = user.bio || '';
+            
+            // Set profile image if available
+            if (user.avatar) {
+                const profileImage = document.getElementById('profileImage');
+                profileImage.src = user.avatar;
+                profileImage.style.display = 'block';
+                document.querySelector('#avatarPreview i').style.display = 'none';
+                
+                // Also update the avatar in the top bar
+                const profileAvatar = document.querySelector('.profile-avatar');
+                profileAvatar.innerHTML = `<img src="${user.avatar}" alt="Profile">`;
+            }
+            
+            // Load notification preferences
+            if (user.notificationPrefs) {
+                const prefs = user.notificationPrefs;
+                document.getElementById('emailAccountAlertsToggle').checked = prefs.emailAccountAlerts !== false;
+                document.getElementById('emailCourseUpdatesToggle').checked = prefs.emailCourseUpdates !== false;
+                document.getElementById('emailAssignmentDeadlinesToggle').checked = prefs.emailAssignmentDeadlines !== false;
+                document.getElementById('emailGradesToggle').checked = prefs.emailGrades !== false;
+                document.getElementById('pushNotificationsToggle').checked = prefs.pushNotifications !== false;
+                document.getElementById('soundAlertsToggle').checked = prefs.soundAlerts !== false;
+            }
+        }
+        
+        function initEventListeners() {
+            // Profile form submission
+            document.getElementById('profileForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser) return;
+                
+                // Update user data
+                currentUser.fullName = document.getElementById('fullName').value;
+                currentUser.bio = document.getElementById('bio').value;
+                
+                // Save updated user data
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Update UI
+                document.getElementById('userFullName').textContent = currentUser.fullName;
+                
+                showToast('Profile updated successfully!', 'success');
+            });
+            
+            // Password form submission
+            document.getElementById('passwordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (newPassword !== confirmPassword) {
+                    showToast('New passwords do not match!', 'error');
+                    return;
+                }
+                
+                if (newPassword.length < 8) {
+                    showToast('Password must be at least 8 characters long', 'error');
+                    return;
+                }
+                
+                // In a real app, you would verify the current password with the server
+                // For this demo, we'll just update it in localStorage
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser) return;
+                
+                // Update password
+                currentUser.password = newPassword; // In a real app, hash this password
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Clear form
+                this.reset();
+                
+                showToast('Password updated successfully!', 'success');
+            });
+            
+            // Delete account
+            document.getElementById('deleteAccountBtn').addEventListener('click', function() {
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'This will permanently delete your account and all your data. This action cannot be undone.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Yes, delete my account',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // In a real app, you would send a request to delete the account
+                        // For this demo, we'll just remove the user from localStorage
+                        localStorage.removeItem('currentUser');
+                        
+                        Swal.fire(
+                            'Account Deleted',
+                            'Your account has been successfully deleted.',
+                            'success'
+                        ).then(() => {
+                            window.location.href = 'index.html';
+                        });
+                    }
+                });
+            });
+            
+            // Save notification preferences
+            document.getElementById('saveNotificationPrefs').addEventListener('click', function() {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser) return;
+                
+                // Update notification preferences
+                currentUser.notificationPrefs = {
+                    emailAccountAlerts: document.getElementById('emailAccountAlertsToggle').checked,
+                    emailCourseUpdates: document.getElementById('emailCourseUpdatesToggle').checked,
+                    emailAssignmentDeadlines: document.getElementById('emailAssignmentDeadlinesToggle').checked,
+                    emailGrades: document.getElementById('emailGradesToggle').checked,
+                    pushNotifications: document.getElementById('pushNotificationsToggle').checked,
+                    soundAlerts: document.getElementById('soundAlertsToggle').checked
+                };
+                
+                // Save updated user data
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                showToast('Notification preferences saved!', 'success');
+            });
+            
+            // Avatar upload
+            document.getElementById('changeAvatarBtn').addEventListener('click', function() {
+                document.getElementById('avatarInput').click();
+            });
+            
+            document.getElementById('avatarInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                if (!file.type.match('image.*')) {
+                    showToast('Please select an image file', 'error');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = document.getElementById('profileImage');
+                    img.src = event.target.result;
+                    img.style.display = 'block';
+                    document.querySelector('#avatarPreview i').style.display = 'none';
+                    
+                    // Update the avatar in the top bar
+                    const profileAvatar = document.querySelector('.profile-avatar');
+                    profileAvatar.innerHTML = `<img src="${event.target.result}" alt="Profile">`;
+                    
+                    // Save the avatar to the user's data
+                    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                    if (currentUser) {
+                        currentUser.avatar = event.target.result;
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    }
+                    
+                    showToast('Profile picture updated!', 'success');
+                };
+                reader.readAsDataURL(file);
+            });
+            
+            // Remove avatar
+            document.getElementById('removeAvatarBtn').addEventListener('click', function() {
+                const img = document.getElementById('profileImage');
+                img.src = '';
+                img.style.display = 'none';
+                document.querySelector('#avatarPreview i').style.display = 'block';
+                
+                // Update the avatar in the top bar
+                const profileAvatar = document.querySelector('.profile-avatar');
+                profileAvatar.innerHTML = '<i class="fas fa-user"></i>';
+                
+                // Remove the avatar from the user's data
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (currentUser) {
+                    delete currentUser.avatar;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                }
+                
+                showToast('Profile picture removed', 'success');
+            });
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            // Set message and type
+            toastMessage.textContent = message;
+            
+            // Remove all existing type classes
+            toast.className = 'toast';
+            
+            // Add the appropriate type class
+            toast.classList.add(type);
+            
+            // Set icon based on type
+            let icon = '';
+            if (type === 'success') {
+                icon = '<i class="fas fa-check-circle"></i>';
+            } else if (type === 'error') {
+                icon = '<i class="fas fa-exclamation-circle"></i>';
+            } else if (type === 'warning') {
+                icon = '<i class="fas fa-exclamation-triangle"></i>';
+            } else {
+                icon = '<i class="fas fa-info-circle"></i>';
+            }
+            
+            // Update icon
+            toast.innerHTML = `${icon} <span id="toastMessage">${message}</span>`;
+            
+            // Show the toast
+            toast.classList.add('show');
+            
+            // Hide the toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

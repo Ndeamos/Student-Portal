@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Registered Courses | RHIBMSCARE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .registered-courses-container {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .registered-courses-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .registered-courses-header h1 {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .registered-courses-content {
+            padding: 25px;
+        }
+
+        .info-banner {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-banner i {
+            color: #2196f3;
+            font-size: 1.2em;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .stat-card .stat-icon {
+            font-size: 24px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-card .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .courses-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .courses-table th,
+        .courses-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .courses-table th {
+            background-color: #f5f7fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .courses-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .no-courses {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.4);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .stats-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-graduation-cap"></i> RHIBMSCARE</h2>
+                <p>Student Portal</p>
+            </div>
+            <nav class="nav-links">
+                <ul>
+                    <li>
+                        <a href="dashboard.html">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="profile.html">
+                            <i class="fas fa-user"></i>
+                            <span>My Profile</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="courses.html">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Register Courses</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="registered-courses.html" class="active">
+                            <i class="fas fa-book"></i>
+                            <span>My Registered Courses</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="form-b.html">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Form B</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="resit-registration.html">
+                            <i class="fas fa-redo"></i>
+                            <span>Resit Registration</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="support.html">
+                            <i class="fas fa-ticket-alt"></i>
+                            <span>Support Tickets</span>
+                        </a>
+                    </li>
+                <li>
+                    <a href="found-it.html">
+                        <i class="fas fa-search-location"></i>
+                        <span>Found It!</span>
+                    </a>
+                </li>
+                    <li>
+                        <a href="account-settings.html">
+                            <i class="fas fa-cog"></i>
+                            <span>Account Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" id="logoutBtn" class="logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+                <p>&copy; 2025 RHIBMSCARE</p>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <!-- Registered Courses Content -->
+            <div class="registered-courses-container">
+                <div class="registered-courses-header">
+                    <h1><i class="fas fa-book"></i> My Registered Courses</h1>
+                    <a href="form-b.html" class="btn btn-success" style="background: white; color: #667eea;">
+                        <i class="fas fa-file-pdf"></i> View Form B
+                    </a>
+                </div>
+                <div class="registered-courses-content">
+                    <!-- Deadline Info Banner -->
+                    <div id="deadlineInfo" class="deadline-info" style="display: none;">
+                        <!-- Populated by JavaScript -->
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+                            <div class="stat-value" id="totalCourses">0</div>
+                            <div class="stat-label">Courses Registered</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-calculator"></i></div>
+                            <div class="stat-value" id="totalCredits">0</div>
+                            <div class="stat-label">Total Credits</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
+                            <div class="stat-value" id="registrationStatusText">Pending</div>
+                            <div class="stat-label">Status</div>
+                        </div>
+                    </div>
+
+                    <!-- Info Banner -->
+                    <div class="info-banner">
+                        <i class="fas fa-info-circle"></i>
+                        <span>You can edit your course registration within 7 days of submission. After that, contact administration for changes.</span>
+                    </div>
+
+                    <!-- Registered Courses Table -->
+                    <div class="section-header">
+                        <h3><i class="fas fa-list"></i> Registered Courses</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="courses-table" id="registeredCoursesTable">
+                            <thead>
+                                <tr>
+                                    <th>Course Code</th>
+                                    <th>Course Title</th>
+                                    <th class="text-center">Credits</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="registeredCoursesBody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                        <div id="noCoursesMessage" class="no-courses" style="display: none;">
+                            No courses registered for the selected session/semester.
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="addCoursesBtn">
+                            <i class="fas fa-plus"></i> Add More Courses
+                        </button>
+                        <button class="btn btn-info" id="printCoursesBtn">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                        <a href="form-b.html" class="btn btn-success" id="viewFormBBtn">
+                            <i class="fas fa-file-pdf"></i> Download Form B
+                        </a>
+                        <a href="resit-registration.html" class="btn btn-primary">
+                            <i class="fas fa-redo"></i> Resit Registration
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    <script src="js/registered-courses.js"></script>
+</body>
+</html>

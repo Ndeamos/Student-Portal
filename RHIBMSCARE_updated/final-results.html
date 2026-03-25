@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Final Examination Results - RHIBMSCARE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .exam-page { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+        /* ── Hero ────────────────────────────────────────────────── */
+        .exam-hero {
+            background: linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+            border-radius: 16px; padding: 2rem 2.5rem;
+            color: white; margin-bottom: 2rem;
+            position: relative; overflow: hidden;
+            box-shadow: 0 8px 30px rgba(15,52,96,.5);
+        }
+        .exam-hero::before {
+            content:''; position:absolute; top:-50px; right:-50px;
+            width:220px; height:220px; background:rgba(255,255,255,.04);
+            border-radius:50%;
+        }
+        .exam-hero::after {
+            content:''; position:absolute; bottom:-70px; right:120px;
+            width:160px; height:160px; background:rgba(255,255,255,.03);
+            border-radius:50%;
+        }
+        .exam-hero h1 { margin:0 0 6px; font-size:1.75rem; font-weight:800; position:relative;z-index:1; }
+        .exam-hero p  { margin:0; opacity:.75; font-size:.95rem; position:relative;z-index:1; }
+        .hero-bg-icon { font-size:5rem; opacity:.07; position:absolute; right:2rem; top:50%; transform:translateY(-50%); }
+
+        /* ── Filter card ─────────────────────────────────────────── */
+        .filter-card {
+            background:white; border-radius:12px; padding:1.5rem;
+            box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:2rem;
+            border:1px solid #e8edf3;
+        }
+        .filter-card-title { font-size:.78rem; font-weight:700; color:#9aa5b4; text-transform:uppercase; letter-spacing:1px; margin:0 0 1rem; }
+        .filter-row { display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap; }
+        .filter-group { flex:1; min-width:180px; }
+        .filter-group label { display:block; margin-bottom:6px; font-weight:600; font-size:.85rem; color:#374151; }
+        .filter-group select {
+            width:100%; padding:10px 14px; border:2px solid #e5e7eb;
+            border-radius:8px; font-size:.9rem; background:#fff;
+            transition:border-color .2s,box-shadow .2s; outline:none; cursor:pointer;
+        }
+        .filter-group select:focus { border-color:#0f3460; box-shadow:0 0 0 3px rgba(15,52,96,.12); }
+        .btn-view {
+            background:linear-gradient(135deg,#0f3460,#1565c0);
+            color:white; border:none; border-radius:8px;
+            padding:10px 22px; font-size:.9rem; font-weight:600;
+            cursor:pointer; display:flex; align-items:center; gap:8px;
+            transition:all .25s; box-shadow:0 4px 12px rgba(15,52,96,.35);
+            white-space:nowrap;
+        }
+        .btn-view:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(15,52,96,.45); }
+        .btn-view:disabled { background:#d1d5db; cursor:not-allowed; transform:none; box-shadow:none; }
+        .btn-print {
+            background:transparent; border:2px solid #e5e7eb;
+            color:#64748b; border-radius:8px; padding:10px 18px;
+            font-size:.9rem; font-weight:600; cursor:pointer;
+            display:flex; align-items:center; gap:6px; transition:all .2s;
+        }
+        .btn-print:hover { border-color:#0f3460; color:#0f3460; }
+
+        /* ── GPA + Summary tiles ─────────────────────────────────── */
+        .summary-grid {
+            display:grid; grid-template-columns:1.6fr repeat(3,1fr); gap:1rem; margin-bottom:2rem;
+        }
+        .gpa-tile {
+            background:linear-gradient(135deg,#0f3460,#1565c0);
+            color:white; border-radius:14px; padding:1.5rem;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            text-align:center; box-shadow:0 6px 20px rgba(15,52,96,.35);
+        }
+        .gpa-label { font-size:.8rem; font-weight:700; opacity:.8; text-transform:uppercase; letter-spacing:1px; margin-bottom:.5rem; }
+        .gpa-value { font-size:3.5rem; font-weight:900; line-height:1; }
+        .gpa-desc  { font-size:.8rem; opacity:.75; margin-top:.5rem; }
+
+        .mini-tile {
+            background:white; border-radius:12px; padding:1.25rem;
+            text-align:center; border:1px solid #e8edf3;
+            box-shadow:0 2px 8px rgba(0,0,0,.05);
+            transition:transform .2s,box-shadow .2s;
+        }
+        .mini-tile:hover { transform:translateY(-3px); box-shadow:0 6px 16px rgba(0,0,0,.1); }
+        .mini-icon { font-size:1.5rem; margin-bottom:.5rem; }
+        .mini-val  { font-size:1.5rem; font-weight:800; margin:.2rem 0; }
+        .mini-lbl  { font-size:.72rem; color:#9aa5b4; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+        .t-credits .mini-val{color:#7c3aed;} .t-credits .mini-icon{color:#7c3aed;}
+        .t-passed  .mini-val{color:#059669;} .t-passed  .mini-icon{color:#059669;}
+        .t-failed  .mini-val{color:#dc2626;} .t-failed  .mini-icon{color:#dc2626;}
+
+        /* ── Table card ──────────────────────────────────────────── */
+        .table-card {
+            background:white; border-radius:12px; overflow:hidden;
+            box-shadow:0 2px 12px rgba(0,0,0,.07); border:1px solid #e8edf3;
+        }
+        .table-card-header {
+            padding:1.1rem 1.5rem; border-bottom:1px solid #f0f4f8;
+            display:flex; justify-content:space-between; align-items:center;
+            background:#fafbfc;
+        }
+        .table-card-header h3 { margin:0; font-size:1rem; color:#1f2937; font-weight:700; }
+        .period-tag {
+            background:#eef2ff; color:#3730a3;
+            padding:4px 12px; border-radius:20px; font-size:.8rem; font-weight:600;
+        }
+
+        table.results-tbl { width:100%; border-collapse:collapse; }
+        table.results-tbl thead th {
+            background:#f8fafc; padding:12px 14px; text-align:left;
+            font-size:.76rem; font-weight:700; color:#64748b;
+            text-transform:uppercase; letter-spacing:.5px;
+            border-bottom:2px solid #e8edf3;
+        }
+        table.results-tbl tbody td {
+            padding:13px 14px; border-bottom:1px solid #f1f5f9; font-size:.88rem; color:#374151;
+        }
+        table.results-tbl tbody tr:last-child td { border-bottom:none; }
+        table.results-tbl tbody tr:hover { background:#f8fafc; }
+
+        /* Dual score bar */
+        .dual-bar { display:flex; flex-direction:column; gap:4px; min-width:100px; }
+        .dual-row  { display:flex; align-items:center; gap:6px; font-size:.72rem; color:#9aa5b4; }
+        .dual-track{ flex:1; height:5px; background:#f0f4f8; border-radius:3px; overflow:hidden; }
+        .dual-fill { height:100%; border-radius:3px; transition:width .8s ease; }
+        .fill-ca   { background:linear-gradient(90deg,#7c3aed,#a78bfa); }
+        .fill-exam { background:linear-gradient(90deg,#0f3460,#3b82f6); }
+        .score-lbl { min-width:36px; text-align:right; font-weight:700; font-size:.8rem; color:#374151; }
+
+        /* Total score ring-ish */
+        .total-score {
+            display:inline-flex; align-items:center; justify-content:center;
+            width:40px; height:40px; border-radius:50%;
+            font-weight:800; font-size:.88rem; border:2px solid;
+        }
+        .ts-high  { border-color:#059669; color:#059669; background:#d1fae5; }
+        .ts-mid   { border-color:#d97706; color:#d97706; background:#fef3c7; }
+        .ts-low   { border-color:#dc2626; color:#dc2626; background:#fee2e2; }
+
+        /* Grade pills */
+        .grade-pill {
+            display:inline-flex; align-items:center; justify-content:center;
+            width:34px; height:34px; border-radius:50%; font-weight:800; font-size:.85rem;
+        }
+        .g-A  { background:#d1fae5; color:#065f46; }
+        .g-B  { background:#dbeafe; color:#1e40af; }
+        .g-C  { background:#fef9c3; color:#854d0e; }
+        .g-D  { background:#ffedd5; color:#9a3412; }
+        .g-E  { background:#fce7f3; color:#9d174d; }
+        .g-F  { background:#fee2e2; color:#991b1b; }
+
+        /* Status */
+        .status-pill { padding:3px 10px; border-radius:20px; font-size:.78rem; font-weight:600; }
+        .s-passed { background:#d1fae5; color:#065f46; }
+        .s-failed { background:#fee2e2; color:#991b1b; }
+
+        /* Empty / Loading */
+        .empty-state { text-align:center; padding:4rem 2rem; color:#9aa5b4; }
+        .empty-state .empty-icon { font-size:3.5rem; margin-bottom:1rem; opacity:.35; }
+        .loading-state { text-align:center; padding:3rem 2rem; }
+        .loading-ring {
+            width:44px; height:44px; margin:0 auto 1rem;
+            border:4px solid #e5e7eb; border-top:4px solid #0f3460;
+            border-radius:50%; animation:spin 1s linear infinite;
+        }
+        @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+        @media print {
+            .sidebar,.top-bar,.filter-card,.btn-print,.no-print{display:none!important}
+            .main-content{margin:0!important;padding:0!important}
+            .exam-hero{background:#1a1a2e!important;-webkit-print-color-adjust:exact;}
+        }
+        @media(max-width:900px){
+            .summary-grid{grid-template-columns:1fr 1fr}
+            .gpa-tile{grid-column:1/-1}
+        }
+        @media(max-width:600px){
+            .filter-row{flex-direction:column}
+            .filter-group{width:100%}
+            .summary-grid{grid-template-columns:1fr 1fr}
+            .exam-page{padding:1rem}
+            table.results-tbl{display:block;overflow-x:auto;white-space:nowrap}
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-graduation-cap"></i> RHIBMSCARE</h2>
+            <p>RHIBMS UNIVERSITY-BUEA</p>
+        </div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="notifications.html"><i class="fas fa-bell"></i><span>Notifications</span><span class="notification-badge">3</span></a></li>
+            <li><a href="ca.html"><i class="fas fa-file-alt"></i><span>CA Results</span></a></li>
+            <li class="active"><a href="final-results.html"><i class="fas fa-graduation-cap"></i><span>Final Results</span></a></li>
+            <li><a href="profile.html"><i class="fas fa-user"></i><span>My Profile</span></a></li>
+            <li><a href="account-settings.html"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+            <li><a href="found-it.html"><i class="fas fa-search-location"></i><span>Found It!</span></a></li>
+            <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <header class="top-bar">
+            <div class="top-bar-right">
+                <div class="profile-dropdown">
+                    <div class="profile-info" id="profileDropdown">
+                        <div class="profile-avatar" id="profileAvatar"><i class="fas fa-user"></i></div>
+                        <div class="profile-details">
+                            <h3 id="userFullName">Loading...</h3>
+                            <p id="userEmail">user@example.com</p>
+                        </div>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <ul class="dropdown-links">
+                            <li><a href="profile.html"><i class="fas fa-user"></i> View Profile</a></li>
+                            <li><a href="#" id="logoutBtn2"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="exam-page">
+
+            <!-- Hero -->
+            <div class="exam-hero">
+                <i class="fas fa-graduation-cap hero-bg-icon"></i>
+                <h1><i class="fas fa-award" style="margin-right:10px;"></i>Final Examination Results</h1>
+                <p>View your complete academic performance including CA, exam scores, grades and GPA</p>
+            </div>
+
+            <!-- Filter -->
+            <div class="filter-card no-print">
+                <p class="filter-card-title"><i class="fas fa-filter" style="margin-right:6px;"></i>Select Period</p>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="academicYear">Academic Year</label>
+                        <select id="academicYear">
+                            <option value="">-- Select Year --</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="semester">Semester</label>
+                        <select id="semester">
+                            <option value="">-- Select Semester --</option>
+                            <option value="1">First Semester</option>
+                            <option value="2">Second Semester</option>
+                            <option value="r1">First Semester Resit</option>
+                            <option value="r2">Second Semester Resit</option>
+                        </select>
+                    </div>
+                    <button id="getResultsBtn" class="btn-view" disabled>
+                        <i class="fas fa-search"></i> View Results
+                    </button>
+                    <button class="btn-print no-print" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary tiles (hidden until results load) -->
+            <div class="summary-grid" id="summaryGrid" style="display:none;">
+                <div class="gpa-tile">
+                    <div class="gpa-label">Semester GPA</div>
+                    <div class="gpa-value" id="gpaValue">–</div>
+                    <div class="gpa-desc" id="gpaDesc">Select period to calculate</div>
+                </div>
+                <div class="mini-tile t-credits">
+                    <div class="mini-icon"><i class="fas fa-coins"></i></div>
+                    <div class="mini-val" id="statCredits">0</div>
+                    <div class="mini-lbl">Total Credits</div>
+                </div>
+                <div class="mini-tile t-passed">
+                    <div class="mini-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="mini-val" id="statPassed">0</div>
+                    <div class="mini-lbl">Courses Passed</div>
+                </div>
+                <div class="mini-tile t-failed">
+                    <div class="mini-icon"><i class="fas fa-times-circle"></i></div>
+                    <div class="mini-val" id="statFailed">0</div>
+                    <div class="mini-lbl">Courses Failed</div>
+                </div>
+            </div>
+
+            <!-- Table card -->
+            <div class="table-card" id="tableCard" style="display:none;">
+                <div class="table-card-header">
+                    <h3><i class="fas fa-table" style="margin-right:8px;color:#0f3460;"></i>Detailed Score Sheet</h3>
+                    <span class="period-tag" id="periodTag">–</span>
+                </div>
+                <div>
+                    <div class="loading-state" id="loadingState" style="display:none;">
+                        <div class="loading-ring"></div>
+                        <p style="color:#9aa5b4;">Fetching your results…</p>
+                    </div>
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon"><i class="fas fa-search"></i></div>
+                        <p>Select a year and semester to view your results.</p>
+                    </div>
+                    <div class="empty-state" id="noDataState" style="display:none;">
+                        <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+                        <p>No results found for the selected period.</p>
+                        <a href="support.html" style="color:#0f3460;font-weight:600;font-size:.9rem;">Contact support →</a>
+                    </div>
+                    <table class="results-tbl" id="resultsTable" style="display:none;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Code</th>
+                                <th>Course Title</th>
+                                <th>Cr</th>
+                                <th>CA (40%)</th>
+                                <th>Exam (60%)</th>
+                                <th>Total</th>
+                                <th>Grade</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    const u=JSON.parse(localStorage.getItem('currentUser'));
+    if(!u){window.location.href='index.html';return;}
+    document.getElementById('userFullName').textContent=u.fullName||'Student';
+    document.getElementById('userEmail').textContent=u.email||'';
+    if(u.avatar)document.getElementById('profileAvatar').innerHTML=`<img src="${u.avatar}" alt="">`;
+
+    const pd=document.getElementById('profileDropdown'),dm=document.getElementById('dropdownMenu');
+    pd.addEventListener('click',e=>{e.stopPropagation();dm.style.display=dm.style.display==='block'?'none':'block';});
+    document.addEventListener('click',()=>dm.style.display='none');
+    ['logoutBtn','logoutBtn2'].forEach(id=>{
+        const el=document.getElementById(id);
+        if(el)el.addEventListener('click',e=>{e.preventDefault();localStorage.removeItem('currentUser');window.location.href='index.html';});
+    });
+
+    // Years
+    const yr=document.getElementById('academicYear');
+    const cy=new Date().getFullYear();
+    for(let y=cy+1;y>=cy-5;y--){const o=document.createElement('option');o.value=`${y-1}/${y}`;o.textContent=`${y-1}/${y}`;yr.appendChild(o);}
+    const cm=new Date().getMonth();
+    yr.value=cm>=8?`${cy}/${cy+1}`:`${cy-1}/${cy}`;
+
+    function validate(){document.getElementById('getResultsBtn').disabled=!(yr.value&&document.getElementById('semester').value);}
+    yr.addEventListener('change',validate);
+    document.getElementById('semester').addEventListener('change',validate);
+    validate();
+
+    document.getElementById('getResultsBtn').addEventListener('click',function(){
+        const year=yr.value;
+        const semVal=document.getElementById('semester').value;
+        const semNames={1:'First Semester',2:'Second Semester',r1:'First Semester Resit',r2:'Second Semester Resit'};
+        const semName=semNames[semVal]||'';
+
+        document.getElementById('tableCard').style.display='block';
+        document.getElementById('summaryGrid').style.display='none';
+        document.getElementById('loadingState').style.display='block';
+        document.getElementById('emptyState').style.display='none';
+        document.getElementById('noDataState').style.display='none';
+        document.getElementById('resultsTable').style.display='none';
+        document.getElementById('periodTag').textContent=`${year} • ${semName}`;
+
+        setTimeout(()=>{
+            document.getElementById('loadingState').style.display='none';
+            const data=getMockResults(year,semVal);
+            if(!data.length){document.getElementById('noDataState').style.display='block';return;}
+            renderResults(data);
+        },1000);
+    });
+
+    function renderResults(data){
+        const tbody=document.getElementById('resultsBody');
+        tbody.innerHTML='';
+        let totalCr=0,totalGP=0,passed=0,failed=0;
+        const gpMap={A:5,B:4,C:3,D:2,E:1,F:0};
+
+        data.forEach((r,i)=>{
+            const caPct=Math.round((r.ca/40)*100);
+            const exPct=Math.round((r.exam/60)*100);
+            const caBcls=caPct>=70?'fill-ca':'fill-ca';
+            const exBcls='fill-exam';
+            const tsClass=r.total>=60?'ts-high':r.total>=45?'ts-mid':'ts-low';
+            const g=r.grade.charAt(0);
+            const gradeClass='g-'+(g==='N'?'F':g);
+            const stClass=r.status==='Passed'?'s-passed':'s-failed';
+            totalCr+=r.credits;
+            totalGP+=(gpMap[g]||0)*r.credits;
+            if(r.status==='Passed')passed++;else failed++;
+
+            tbody.innerHTML+=`
+                <tr>
+                    <td style="color:#9aa5b4;font-size:.78rem;">${i+1}</td>
+                    <td><strong style="color:#1f2937;">${r.code}</strong></td>
+                    <td>${r.title}</td>
+                    <td style="text-align:center;color:#64748b;">${r.credits}</td>
+                    <td>
+                        <div class="dual-bar">
+                            <div class="dual-row">
+                                <span>CA</span>
+                                <div class="dual-track"><div class="dual-fill fill-ca" style="width:${caPct}%"></div></div>
+                                <span class="score-lbl">${r.ca}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="dual-bar">
+                            <div class="dual-row">
+                                <span>EX</span>
+                                <div class="dual-track"><div class="dual-fill fill-exam" style="width:${exPct}%"></div></div>
+                                <span class="score-lbl">${r.exam}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="text-align:center;"><span class="total-score ${tsClass}">${r.total}</span></td>
+                    <td style="text-align:center;"><span class="grade-pill ${gradeClass}">${r.grade}</span></td>
+                    <td><span class="status-pill ${stClass}">${r.status}</span></td>
+                </tr>`;
+        });
+
+        document.getElementById('resultsTable').style.display='table';
+        const gpa=totalCr>0?(totalGP/totalCr).toFixed(2):0;
+        document.getElementById('gpaValue').textContent=gpa;
+        const desc=gpa>=4.5?'Outstanding 🎉':gpa>=3.5?'Excellent':gpa>=2.5?'Good':gpa>=1.5?'Average':'Needs Improvement';
+        document.getElementById('gpaDesc').textContent=desc;
+        document.getElementById('statCredits').textContent=totalCr;
+        document.getElementById('statPassed').textContent=passed;
+        document.getElementById('statFailed').textContent=failed;
+        document.getElementById('summaryGrid').style.display='grid';
+    }
+
+    function getMockResults(year,sem){
+        if(sem==='r1'||sem==='r2')return[];
+        const courses=[
+            {code:'CS101',title:'Introduction to Computer Science',credits:3},
+            {code:'MATH201',title:'Advanced Mathematics',credits:4},
+            {code:'PHYS101',title:'Physics Fundamentals',credits:4},
+            {code:'ENG101',title:'English Composition',credits:3},
+            {code:'CHEM101',title:'General Chemistry',credits:4},
+        ];
+        return courses.map(c=>{
+            const ca=Math.floor(Math.random()*21)+18;  // 18-38 /40
+            const exam=Math.floor(Math.random()*31)+25; // 25-55 /60
+            const total=ca+exam;
+            let grade;
+            if(total>=70)grade='A';else if(total>=60)grade='B';else if(total>=50)grade='C';
+            else if(total>=45)grade='D';else if(total>=40)grade='E';else grade='F';
+            return{...c,ca,exam,total,grade,status:total>=50?'Passed':'Failed'};
+        });
+    }
+});
+</script>
+<script type="module">
+import{getCurrentRegistration}from'./js/utils.js';
+document.addEventListener('DOMContentLoaded',function(){
+    const reg=getCurrentRegistration();
+    if(!reg||!reg.courses||!reg.courses.length)return;
+    const tbody=document.getElementById('resultsBody');
+    tbody.innerHTML='';
+    const gpMap={A:5,B:4,C:3,D:2,E:1,F:0};
+    let totalCr=0,totalGP=0,passed=0,failed=0;
+    reg.courses.forEach((c,i)=>{
+        const ca=c.caMarks||0,exam=c.examMarks||0,total=c.totalMarks||0;
+        const caPct=Math.round((ca/40)*100),exPct=Math.round((exam/60)*100);
+        const tsClass=total>=60?'ts-high':total>=45?'ts-mid':'ts-low';
+        const g=(c.grade||'F').charAt(0);
+        const gradeClass='g-'+(g==='N'?'F':g);
+        const st=c.status||'Pending';
+        const stClass=st==='Passed'?'s-passed':'s-failed';
+        totalCr+=parseInt(c.credits)||0;
+        totalGP+=(gpMap[g]||0)*(parseInt(c.credits)||0);
+        if(st==='Passed')passed++;else failed++;
+        tbody.innerHTML+=`
+            <tr>
+                <td style="color:#9aa5b4;font-size:.78rem;">${i+1}</td>
+                <td><strong style="color:#1f2937;">${c.code}</strong></td>
+                <td>${c.title}</td>
+                <td style="text-align:center;color:#64748b;">${c.credits}</td>
+                <td><div class="dual-row"><span>CA</span><div class="dual-track"><div class="dual-fill fill-ca" style="width:${caPct}%"></div></div><span class="score-lbl">${ca}</span></div></td>
+                <td><div class="dual-row"><span>EX</span><div class="dual-track"><div class="dual-fill fill-exam" style="width:${exPct}%"></div></div><span class="score-lbl">${exam}</span></div></td>
+                <td style="text-align:center;"><span class="total-score ${tsClass}">${total}</span></td>
+                <td style="text-align:center;"><span class="grade-pill ${gradeClass}">${c.grade||'N/A'}</span></td>
+                <td><span class="status-pill ${stClass}">${st}</span></td>
+            </tr>`;
+    });
+    document.getElementById('resultsTable').style.display='table';
+    document.getElementById('tableCard').style.display='block';
+    document.getElementById('emptyState').style.display='none';
+    const gpa=totalCr>0?(totalGP/totalCr).toFixed(2):0;
+    document.getElementById('gpaValue').textContent=gpa;
+    const desc=gpa>=4.5?'Outstanding 🎉':gpa>=3.5?'Excellent':gpa>=2.5?'Good':gpa>=1.5?'Average':'Needs Improvement';
+    document.getElementById('gpaDesc').textContent=desc;
+    document.getElementById('statCredits').textContent=totalCr;
+    document.getElementById('statPassed').textContent=passed;
+    document.getElementById('statFailed').textContent=failed;
+    document.getElementById('summaryGrid').style.display='grid';
+});
+</script>
+</body>
+</html>

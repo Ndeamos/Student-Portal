@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Notifications - RHIBMSCARE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .notifications-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .notification-tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 2rem;
+        }
+        
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .tab.active {
+            color: #4a90e2;
+            border-bottom-color: #4a90e2;
+        }
+        
+        .notification-list {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        
+        .notification-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: flex-start;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        
+        .notification-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .notification-item.unread {
+            background-color: #f0f7ff;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e3f2fd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            color: #1976d2;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-title {
+            font-weight: 500;
+            margin: 0 0 0.25rem 0;
+            color: #333;
+        }
+        
+        .notification-message {
+            color: #555;
+            margin: 0 0 0.5rem 0;
+        }
+        
+        .notification-meta {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #777;
+        }
+        
+        .notification-time {
+            margin-right: 1rem;
+        }
+        
+        .notification-category {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .mark-all-read {
+            background: none;
+            border: none;
+            color: #4a90e2;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+        
+        .mark-all-read:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .no-notifications {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .badge {
+            background-color: #ff4d4d;
+            color: white;
+            border-radius: 10px;
+            padding: 0.15rem 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        
+        .notification-badge {
+            background-color: #ff4d4d;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+        
+        .loading-notifications {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>RHIBMSCARE</h2>
+                <p>RHIBMS UNIVERSITY-BUEA</p>
+            </div>
+            <ul class="nav-links">
+                <li>
+                    <a href="dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="notifications.html">
+                        <i class="fas fa-bell"></i>
+                        <span>Notifications</span>
+                        <span class="notification-badge" id="headerNotificationBadge" style="display: none;">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="account-settings.html">
+                        <i class="fas fa-cog"></i>
+                        <span>Account Settings</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="support.html">
+                        <i class="fas fa-headset"></i>
+                        <span>RHIBMS Support</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="found-it.html">
+                        <i class="fas fa-search-location"></i>
+                        <span>Found It!</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-right">
+                    <div class="profile-dropdown">
+                        <div class="profile-info">
+                            <div class="profile-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="profile-details">
+                                <h3 id="userFullName">Welcome</h3>
+                                <p id="userLogin">Click to view profile</p>
+                            </div>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu">
+                            <ul class="dropdown-links">
+                                <li><a href="profile.html" id="profileBtn"><i class="fas fa-user"></i> View Profile</a></li>
+                                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+
+
+            <div class="notifications-container">
+                <div class="notification-header">
+                    <h1>Notifications</h1>
+                    <button class="mark-all-read" id="markAllRead">
+                        <i class="fas fa-check-double"></i> Mark all as read
+                    </button>
+                </div>
+                
+                <div class="notification-tabs">
+                    <div class="tab active" data-tab="all">All Notifications</div>
+                    <div class="tab" data-tab="unread">Unread <span class="badge" id="unreadBadge">0</span></div>
+                    <div class="tab" data-tab="academic">Academic</div>
+                    <div class="tab" data-tab="finance">Finance</div>
+                </div>
+                
+                <!-- Tab Content -->
+                <div id="all" class="tab-content active">
+                    <div class="notification-list" id="notificationList">
+                        <!-- Notifications will be loaded here -->
+                    </div>
+                </div>
+                
+                <div id="unread" class="tab-content">
+                    <div class="notification-list" id="unreadNotifications">
+                        <!-- Unread notifications will be loaded here -->
+                    </div>
+                </div>
+                
+                <div id="academic" class="tab-content">
+                    <div class="notification-list" id="academicNotifications">
+                        <!-- Academic notifications will be loaded here -->
+                    </div>
+                </div>
+                
+                <div id="finance" class="tab-content">
+                    <div class="notification-list" id="financeNotifications">
+                        <!-- Finance notifications will be loaded here -->
+                    </div>
+                </div>
+                
+                <div class="no-notifications" id="noNotifications" style="display: none;">
+                    <i class="far fa-bell-slash" style="font-size: 2.5rem; margin-bottom: 1rem; color: #ccc;"></i>
+                    <h3>No Notifications</h3>
+                    <p>You don't have any notifications at the moment.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let notifications = [];
+        const NOTIFICATION_TYPES = {
+            ACADEMIC: 'academic',
+            FINANCE: 'finance',
+            SYSTEM: 'system'
+        };
+
+        // Initialize the notification system
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize UI components
+            setupTabs();
+            setupEventListeners();
+            
+            // Load notifications
+            loadNotifications();
+            
+            // Set up real-time updates (simulated with setInterval for demo)
+            setInterval(checkForNewNotifications, 30000); // Check every 30 seconds
+            
+            // Update user info in the top bar
+            updateDashboardUserInfo();
+        });
+
+        // Set up all event listeners
+        function setupEventListeners() {
+            // Mark all as read
+            const markAllReadBtn = document.getElementById('markAllRead');
+            if (markAllReadBtn) {
+                markAllReadBtn.addEventListener('click', markAllAsRead);
+            }
+
+            // Logout button
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // In a real app, you would call your logout function here
+                    console.log('Logout clicked');
+                    // window.location.href = 'login.html';
+                });
+            }
+        }
+
+        // Tab switching functionality
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remove active class from all tabs and hide all tab contents
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and show corresponding content
+                    this.classList.add('active');
+                    const tabContent = document.getElementById(tabId);
+                    if (tabContent) {
+                        tabContent.classList.add('active');
+                        filterNotifications(tabId);
+                    }
+                });
+            });
+            
+            // Activate the first tab by default
+            if (tabs.length > 0) {
+                tabs[0].click();
+            }
+        }
+        
+        // Filter notifications based on the selected tab
+        function filterNotifications(tabId) {
+            const targetContainer = document.getElementById(`${tabId}Notifications`) || 
+                                  document.getElementById('notificationList');
+            
+            if (!targetContainer) return;
+            
+            // Show loading state
+            targetContainer.innerHTML = '<div class="loading-notifications"><i class="fas fa-spinner fa-spin"></i> Loading notifications...</div>';
+            
+            // Simulate API call
+            setTimeout(() => {
+                let filteredNotifications = [];
+                
+                switch(tabId) {
+                    case 'all':
+                        filteredNotifications = [...notifications];
+                        break;
+                    case 'unread':
+                        filteredNotifications = notifications.filter(n => !n.read);
+                        break;
+                    case 'academic':
+                    case 'finance':
+                        filteredNotifications = notifications.filter(n => n.category === tabId);
+                        break;
+                    default:
+                        filteredNotifications = [...notifications];
+                }
+                
+                // Render the filtered notifications
+                renderNotifications(filteredNotifications, targetContainer);
+                
+                // Update no notifications state
+                updateNoNotificationsState(filteredNotifications.length === 0);
+                
+            }, 500); // Simulate network delay
+        }
+        
+        // Load notifications from the server
+        function loadNotifications() {
+            // Show loading state
+            const notificationList = document.getElementById('notificationList');
+            if (notificationList) {
+                notificationList.innerHTML = '<div class="loading-notifications"><i class="fas fa-spinner fa-spin"></i> Loading notifications...</div>';
+            }
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Sample notification data
+                notifications = [
+                    {
+                        id: 1,
+                        title: 'New Academic Results',
+                        message: 'Your semester results have been published. Check your academic portal for details.',
+                        category: NOTIFICATION_TYPES.ACADEMIC,
+                        timestamp: new Date(Date.now() - 3600000), // 1 hour ago
+                        read: false,
+                        icon: 'fa-graduation-cap'
+                    },
+                    {
+                        id: 2,
+                        title: 'Tuition Fee Reminder',
+                        message: 'Your tuition fee payment for the current semester is due in 7 days.',
+                        category: NOTIFICATION_TYPES.FINANCE,
+                        timestamp: new Date(Date.now() - 86400000), // 1 day ago
+                        read: false,
+                        icon: 'fa-money-bill-wave'
+                    },
+                    {
+                        id: 3,
+                        title: 'System Maintenance',
+                        message: 'Scheduled maintenance this weekend. The portal will be unavailable from 2 AM to 4 AM.',
+                        category: NOTIFICATION_TYPES.SYSTEM,
+                        timestamp: new Date(Date.now() - 172800000), // 2 days ago
+                        read: true,
+                        icon: 'fa-tools'
+                    },
+                    {
+                        id: 4,
+                        title: 'Course Registration Open',
+                        message: 'Registration for next semester courses is now open. Please complete your registration by the deadline.',
+                        category: NOTIFICATION_TYPES.ACADEMIC,
+                        timestamp: new Date(Date.now() - 259200000), // 3 days ago
+                        read: true,
+                        icon: 'fa-book'
+                    },
+                    {
+                        id: 5,
+                        title: 'Scholarship Application',
+                        message: 'You are eligible to apply for the Academic Excellence Scholarship. Application deadline is approaching.',
+                        category: NOTIFICATION_TYPES.FINANCE,
+                        timestamp: new Date(Date.now() - 345600000), // 4 days ago
+                        read: false,
+                        icon: 'fa-award'
+                    }
+                ];
+                
+                // Render notifications for the active tab
+                const activeTab = document.querySelector('.tab.active');
+                const activeTabId = activeTab ? activeTab.getAttribute('data-tab') : 'all';
+                filterNotifications(activeTabId);
+                
+                // Update unread count
+                updateUnreadCount();
+                
+            }, 1000); // Simulate network delay
+        }
+        
+        // Render notifications in the specified container
+        function renderNotifications(notificationsToRender, container) {
+            if (!container) return;
+            
+            // Clear the container
+            container.innerHTML = '';
+            
+            if (notificationsToRender.length === 0) {
+                container.innerHTML = '<div class="no-notifications">No notifications found</div>';
+                return;
+            }
+            
+            // Sort by timestamp (newest first)
+            const sortedNotifications = [...notificationsToRender].sort((a, b) => b.timestamp - a.timestamp);
+            
+            // Create notification items
+            sortedNotifications.forEach(notification => {
+                const notificationElement = createNotificationElement(notification);
+                container.appendChild(notificationElement);
+            });
+            
+            // Set up click handlers for the new elements
+            setupNotificationClickHandlers();
+        }
+        
+        // Create a notification DOM element
+        function createNotificationElement(notification) {
+            const item = document.createElement('div');
+            item.className = `notification-item ${notification.read ? '' : 'unread'}`;
+            item.setAttribute('data-id', notification.id);
+            item.setAttribute('data-category', notification.category);
+            item.setAttribute('data-read', notification.read);
+            
+            // Format the time
+            const timeAgo = formatTimeAgo(notification.timestamp);
+            
+            // Determine the icon based on category
+            let iconClass = notification.icon || 'fa-bell';
+            
+            // Create the HTML structure
+            item.innerHTML = `
+                <div class="notification-icon">
+                    <i class="fas ${iconClass}"></i>
+                </div>
+                <div class="notification-content">
+                    <h4 class="notification-title">${escapeHtml(notification.title)}</h4>
+                    <p class="notification-message">${escapeHtml(notification.message)}</p>
+                    <div class="notification-meta">
+                        <span class="notification-time">${timeAgo}</span>
+                        <span class="notification-category">${notification.category}</span>
+                    </div>
+                </div>
+            `;
+            
+            return item;
+        }
+        
+        // Mark all notifications as read
+        function markAllAsRead() {
+            // Update local state
+            notifications = notifications.map(notification => ({
+                ...notification,
+                read: true
+            }));
+            
+            // Update UI
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.classList.remove('unread');
+                item.setAttribute('data-read', 'true');
+            });
+            
+            updateUnreadCount();
+            
+            // Show success message (in a real app, you might show a toast)
+            console.log('All notifications marked as read');
+        }
+        
+        // Check for new notifications
+        function checkForNewNotifications() {
+            // In a real app, you would check with the server for new notifications
+            console.log('Checking for new notifications...');
+        }
+        
+        // Update unread badge count
+        function updateUnreadCount() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            const unreadBadge = document.getElementById('unreadBadge');
+            const headerBadge = document.getElementById('headerNotificationBadge');
+            
+            if (unreadBadge) {
+                unreadBadge.textContent = unreadCount;
+                unreadBadge.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+            }
+            
+            if (headerBadge) {
+                headerBadge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                headerBadge.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+            }
+            
+            // Update browser tab title if there are unread notifications
+            document.title = unreadCount > 0 
+                ? `(${unreadCount}) Notifications - RHIBMSCARE` 
+                : 'Notifications - RHIBMSCARE';
+        }
+        
+        // Mark as read when clicking a notification
+        function setupNotificationClickHandlers() {
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const notificationId = parseInt(this.getAttribute('data-id'));
+                    
+                    // Update local state
+                    notifications = notifications.map(n => 
+                        n.id === notificationId ? { ...n, read: true } : n
+                    );
+                    
+                    // Update UI
+                    this.classList.remove('unread');
+                    this.setAttribute('data-read', 'true');
+                    
+                    // Update counters and re-filter if needed
+                    updateUnreadCount();
+                    
+                    const activeTab = document.querySelector('.tab.active');
+                    if (activeTab && activeTab.getAttribute('data-tab') === 'unread') {
+                        filterNotifications('unread');
+                    }
+                });
+            });
+        }
+        
+        // Helper function to format time ago
+        function formatTimeAgo(date) {
+            if (!(date instanceof Date)) {
+                date = new Date(date);
+            }
+            
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = Math.floor(seconds / 31536000);
+            
+            if (interval > 1) return `${interval} years ago`;
+            if (interval === 1) return '1 year ago';
+            
+            interval = Math.floor(seconds / 2592000);
+            if (interval > 1) return `${interval} months ago`;
+            if (interval === 1) return '1 month ago';
+            
+            interval = Math.floor(seconds / 86400);
+            if (interval > 1) return `${interval} days ago`;
+            if (interval === 1) return '1 day ago';
+            
+            interval = Math.floor(seconds / 3600);
+            if (interval > 1) return `${interval} hours ago`;
+            if (interval === 1) return '1 hour ago';
+            
+            interval = Math.floor(seconds / 60);
+            if (interval > 1) return `${interval} minutes ago`;
+            
+            return 'Just now';
+        }
+        
+        // Helper function to escape HTML
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return unsafe
+                .toString()
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+        
+        // Update the no notifications state
+        function updateNoNotificationsState(show) {
+            const noNotifications = document.getElementById('noNotifications');
+            if (noNotifications) {
+                noNotifications.style.display = show ? 'block' : 'none';
+            }
+        }
+        
+        // Update user info in the top bar
+        function updateDashboardUserInfo() {
+            // Try to get user data from localStorage (or sessionStorage)
+            const userData = JSON.parse(localStorage.getItem('userData')) || {};
+            const userFullName = document.getElementById('userFullName');
+            const userEmail = document.getElementById('userEmail');
+            
+            // Set user data if elements exist
+            if (userFullName) {
+                userFullName.textContent = userData.fullName || 'Welcome';
+            }
+            if (userEmail) {
+                userEmail.textContent = userData.email || 'user@example.com';
+            }
+            
+         
+        }
+        
+        // Call updateDashboardUserInfo when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboardUserInfo();
+        });
+    </script>
+</body>
+</html>

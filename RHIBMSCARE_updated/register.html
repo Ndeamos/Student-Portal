@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Register - RHIBMSCARE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .subject-item {
+            margin: 5px 0;
+            padding: 8px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        .subject-item input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .form-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+        .form-select, .form-input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body class="register-page">
+    <div class="register-container">
+        <div class="register-header">
+            <h1>RHIBMSCARE</h1>
+            <p>RHIBMS UNIVERSITY INSTITUTE-BUEA</p>
+        </div>
+        <form id="registerForm" class="register-form">
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+            <div class="form-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="fullName" class="form-input" placeholder="Full Name" required>
+            </div>
+            <div class="form-group">
+                <i class="fas fa-id-card"></i>
+                <input type="text" id="studentId" class="form-input" placeholder="Student ID" required>
+            </div>
+            <div class="form-group">
+                <i class="fas fa-user-tag"></i>
+                <select id="userType" class="form-select" required>
+                    <option value="" selected disabled>-- Select User Type --</option>
+                    <option value="student">Student</option>
+                    <option value="super">Super (Admin/Instructor)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <i class="fas fa-graduation-cap"></i>
+                <select id="school" class="form-select" required>
+                    <option value="" selected disabled>-- Select School --</option>
+                    <option value="health">🏥 SCHOOL OF HEALTH SCIENCES</option>
+                    <option value="engineering">🔧 SCHOOL OF ENGINEERING AND TECHNOLOGY</option>
+                    <option value="civil">🏗️ SCHOOL OF CIVIL ENGINEERING</option>
+                    <option value="agriculture">🌱 SCHOOL OF AGRICULTURE & FOOD SCIENCES</option>
+                    <option value="management">💼 SCHOOL OF MANAGEMENT SCIENCES</option>
+                </select>
+            </div>
+
+            <div id="programContainer" style="display: none;">
+                <div class="form-group">
+                    <select id="program" class="form-select" required>
+                        <option value="" selected disabled>-- Select Program --</option>
+                        <!-- Programs will be populated by JavaScript -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <i class="fas fa-layer-group"></i>
+                <select id="level" class="form-select" disabled required>
+                    <option value="" selected disabled>-- Select Level --</option>
+                    <option value="200">Level 200</option>
+                    <option value="300">Level 300</option>
+                    <option value="400">Level 400</option>
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="email" class="form-input" placeholder="Email" required>
+            </div>
+             <div class="form-group">
+                        <label for="dateOfBirth">Date of Birth <span class="required">*</span></label>
+                        <input type="date" id="dateOfBirth" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender <span class="required">*</span></label>
+                        <select id="gender" class="form-control" required>
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+            <div class="form-group">
+                <i class="fas fa-phone"></i>
+                <input type="tel" id="phone" class="form-input" placeholder="Phone Number" required>
+            </div>
+            <div class="form-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" class="form-input" placeholder="Password" required>
+                <i class="fas fa-eye toggle-password" style="left: auto; right: 15px; cursor: pointer;"></i>
+            </div>
+            <div class="form-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="confirmPassword" class="form-input" placeholder="Confirm Password" required>
+            </div>
+
+            <button type="submit" class="btn">Register</button>
+            <p class="login-link">Already have an account? <a href="login.html">Login here</a></p>
+            <p class="login-link" style="margin-top: 10px;"><a href="index.html"><i class="fas fa-home"></i> Back to Home</a></p>
+        </form>
+    </div>
+<div id="loading" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000;">
+  <div style="border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 40px; height: 40px; animation: spin 2s linear infinite;"></div>
+</div>
+
+<style>
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+</style>
+
+<script>
+// Update the setLoading function
+function setLoading(loading) {
+  document.getElementById('loading').style.display = loading ? 'block' : 'none';
+  document.body.style.opacity = loading ? 0.7 : 1;
+  document.body.style.pointerEvents = loading ? 'none' : 'auto';
+}
+</script>
+    <script src="js/register.js"></script>
+    
+    <script type="module">
+  // 1. Import the necessary tools
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+  // 2. Your specific project config (from your screenshot)
+  const firebaseConfig = {
+    apiKey: "AIzaSyCZGHliopUS7WxEJGqUT50LOXarzdVlSOs",
+    authDomain: "rhibms-2026.firebaseapp.com",
+    projectId: "rhibms-2026",
+    storageBucket: "rhibms-2026.firebasestorage.app",
+    messagingSenderId: "406457534660",
+    appId: "1:406457534660:web:87417d341585e6dafb6191"
+  };
+
+  // 3. Initialize connection
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // 4. THE ACTION: Hook into your button
+  // IMPORTANT: Ensure your button in HTML has id="registerBtn"
+  const registerBtn = document.getElementById('registerBtn');
+
+  registerBtn.addEventListener('click', async (e) => {
+    e.preventDefault(); // Stop page refresh
+
+    // Get values from your input fields (Check your HTML IDs match these!)
+    const name = document.getElementById('fullName').value;
+    const email = document.getElementById('emailAddress').value;
+
+    try {
+      // 5. Send data to the "users" collection you see in your console
+      const docRef = await addDoc(collection(db, "users"), {
+        name: name,
+        email: email,
+        createdAt: serverTimestamp()
+      });
+
+      console.log("Document saved with ID: ", docRef.id);
+      alert("Registration Successful! Check your Firebase Console now.");
+      
+    } catch (error) {
+      console.error("Error saving data: ", error);
+      alert("Registration failed. Check the browser console (F12) for details.");
+    }
+  });
+</script>
+</body>
+</html>

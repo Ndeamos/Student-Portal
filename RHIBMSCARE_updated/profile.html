@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Profile - RHIBMSCARE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .profile-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2.5rem;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .profile-avatar-large {
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(135deg, #4a90e2, #3a7bc8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 3.5rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .profile-avatar-large:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .profile-details {
+            margin-top: 2rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            margin-bottom: 1.2rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid #f5f5f5;
+            transition: all 0.2s ease;
+        }
+        
+        .detail-row:hover {
+            background-color: #f9f9f9;
+            padding: 0.8rem;
+            border-radius: 8px;
+            transform: translateX(5px);
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            width: 220px;
+            color: #555;
+            font-size: 0.95rem;
+            padding-right: 1rem;
+        }
+        
+        .detail-value {
+            flex: 1;
+            font-size: 1rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .back-to-dashboard {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 2.5rem;
+            padding: 0.8rem 1.5rem;
+            background-color: #4a90e2;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        
+        .back-to-dashboard i {
+            margin-right: 8px;
+            transition: transform 0.3s ease;
+        }
+        
+        .back-to-dashboard:hover {
+            background-color: #3a7bc8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
+        }
+        
+        .back-to-dashboard:hover i {
+            transform: translateX(-3px);
+        }
+        
+        .edit-profile-btn {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 2.5rem;
+            margin-left: 1rem;
+            padding: 0.8rem 1.5rem;
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(108, 117, 125, 0.3);
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        
+        .edit-profile-btn:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+        }
+        
+        .profile-actions {
+            display: flex;
+            justify-content: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-container {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            
+            .detail-row {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .detail-label {
+                width: 100%;
+                padding-right: 0;
+            }
+            
+            .profile-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .back-to-dashboard,
+            .edit-profile-btn {
+                width: 100%;
+                justify-content: center;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>RHIBMSCARE</h2>
+                <p>RHIBMS UNIVERSITY-BUEA</p>
+            </div>
+            <ul class="nav-links">
+                <li>
+                    <a href="dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="notifications.html">
+                        <i class="fas fa-bell"></i>
+                        <span>Notifications</span>
+                        <span class="notification-badge">3</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>My Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="account-settings.html">
+                        <i class="fas fa-cog"></i>
+                        <span>Account Settings</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="support.html">
+                        <i class="fas fa-headset"></i>
+                        <span>RHIBMS Support</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="found-it.html">
+                        <i class="fas fa-search-location"></i>
+                        <span>Found It!</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-right">
+                    <div class="profile-dropdown">
+                        <div class="profile-info">
+                            <div class="profile-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="profile-details">
+                                <h3 id="userFullName">Welcome</h3>
+                                <p id="userLogin">Click to view profile</p>
+                            </div>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu">
+                            <ul class="dropdown-links">
+                                <li><a href="profile.html" id="profileBtn"><i class="fas fa-user"></i> View Profile</a></li>
+                                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Profile Content -->
+            <div class="dashboard-content">
+                <div class="profile-container">
+                    <div class="profile-header">
+                        <div class="profile-avatar-large" id="profileAvatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h1 id="profileName">Loading...</h1>
+                        <p id="profileId"></p>
+                    </div>
+                    
+                    <div class="profile-details">
+                        <div class="detail-row">
+                            <div class="detail-label">Full Name</div>
+                            <div class="detail-value" id="detailFullName">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Student ID</div>
+                            <div class="detail-value" id="detailStudentId">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Program</div>
+                            <div class="detail-value" id="detailProgram">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Email</div>
+                            <div class="detail-value" id="detailEmail">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Phone Number</div>
+                            <div class="detail-value" id="detailPhone">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Date of Birth</div>
+                            <div class="detail-value" id="detailDob">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Gender</div>
+                            <div class="detail-value" id="detailGender">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Academic Year</div>
+                            <div class="detail-value" id="detailAcademicYear">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Semester</div>
+                            <div class="detail-value" id="detailSemester">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Account Status</div>
+                            <div class="detail-value">
+                                <span class="status-badge status-active">Active</span>
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Account Created</div>
+                            <div class="detail-value" id="detailCreatedAt">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-actions">
+                        <a href="dashboard.html" class="back-to-dashboard">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                        <button class="edit-profile-btn" id="editProfileBtn">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        // Load and display user profile data
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load user data from localStorage
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            // Redirect to login if no user is found
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Update profile header
+            updateProfileHeader(currentUser);
+            
+            // Update profile details
+            updateProfileDetails(currentUser);
+            
+            // Update dashboard user info (for the top bar)
+            updateDashboardUserInfo();
+            
+            // Setup event listeners
+            setupEventListeners();
+        });
+        
+        // Update profile header with user data
+        function updateProfileHeader(user) {
+            const profileName = document.getElementById('profileName');
+            const profileId = document.getElementById('profileId');
+            const profileAvatar = document.getElementById('profileAvatar');
+            
+            if (profileName) profileName.textContent = user.fullName || 'Student';
+            if (profileId) profileId.textContent = user.studentId || '';
+            
+            // Update avatar with user's initial
+            if (profileAvatar && user.fullName) {
+                profileAvatar.innerHTML = ''; // Clear the icon
+                const initial = document.createElement('span');
+                initial.textContent = user.fullName.charAt(0).toUpperCase();
+                profileAvatar.appendChild(initial);
+                
+                // Add random background color based on user's name
+                const colors = [
+                    'linear-gradient(135deg, #4a90e2, #3a7bc8)',
+                    'linear-gradient(135deg, #50c878, #3aa76d)',
+                    'linear-gradient(135deg, #ff6b6b, #e25b5b)',
+                    'linear-gradient(135deg, #9b59b6, #8e44ad)',
+                    'linear-gradient(135deg, #3498db, #2980b9)',
+                    'linear-gradient(135deg, #2ecc71, #27ae60)'
+                ];
+                
+                // Generate a consistent color based on the user's name
+                const colorIndex = user.fullName.length % colors.length;
+                profileAvatar.style.background = colors[colorIndex];
+            }
+        }
+        
+        // Update profile details with user data
+        function updateProfileDetails(user) {
+            // Update basic information
+            document.getElementById('detailFullName').textContent = user.fullName || '-';
+            document.getElementById('detailStudentId').textContent = user.studentId || '-';
+            document.getElementById('detailProgram').textContent = user.program || '-';
+            document.getElementById('detailEmail').textContent = user.email || '-';
+            document.getElementById('detailPhone').textContent = user.phone || '-';
+            document.getElementById('detailDob').textContent = user.dob ? formatDate(user.dob) : '-';
+            document.getElementById('detailGender').textContent = user.gender || '-';
+            document.getElementById('detailAcademicYear').textContent = user.academicYear || '-';
+            document.getElementById('detailSemester').textContent = user.semester || '-';
+            
+            // Format and display creation date
+            const createdAt = user.createdAt || new Date().toISOString();
+            document.getElementById('detailCreatedAt').textContent = formatDate(createdAt, true);
+            
+            // Update top bar user info
+            updateDashboardUserInfo(user);
+        }
+        
+        // Format date to readable string
+        function formatDate(dateString, includeTime = false) {
+            if (!dateString) return '-';
+            
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            };
+            
+            if (includeTime) {
+                options.hour = '2-digit';
+                options.minute = '2-digit';
+                options.hour12 = true;
+            }
+            
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', options);
+            } catch (e) {
+                console.error('Error formatting date:', e);
+                return dateString;
+            }
+        }
+        
+        // Update dashboard user info in the top bar
+        function updateDashboardUserInfo(user = null) {
+            if (!user) {
+                user = JSON.parse(localStorage.getItem('currentUser')) || {};
+            }
+            
+            const userFullName = document.getElementById('userFullName');
+            const userLogin = document.getElementById('userLogin');
+            
+            if (userFullName) userFullName.textContent = user.fullName || 'Welcome';
+            if (userLogin) userLogin.textContent = user.email || 'Click to view profile';
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Logout button
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', handleLogout);
+            }
+            
+            // Edit profile button
+            const editProfileBtn = document.getElementById('editProfileBtn');
+            if (editProfileBtn) {
+                editProfileBtn.addEventListener('click', function() {
+                    // In a real app, you would redirect to an edit profile page
+                    // or show a modal form for editing profile
+                    window.location.href = 'edit-profile.html';
+                });
+            }
+        }
+        
+        // Handle logout
+        function handleLogout(e) {
+            if (e) e.preventDefault();
+            
+            // Call the logout function from auth.js if it exists
+            if (typeof handleLogout === 'function') {
+                handleLogout();
+            } else {
+                // Fallback logout
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CA Results - RHIBMSCARE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* ── Page layout ─────────────────────────────────────────── */
+        .ca-page { max-width: 1000px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+        /* ── Page hero header ────────────────────────────────────── */
+        .results-hero {
+            background: linear-gradient(135deg, #1565c0 0%, #4a90e2 60%, #5ba3f5 100%);
+            border-radius: 16px;
+            padding: 2rem 2.5rem;
+            color: white;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(74,144,226,.4);
+        }
+        .results-hero::before {
+            content: '';
+            position: absolute; top: -40px; right: -40px;
+            width: 200px; height: 200px;
+            background: rgba(255,255,255,.08);
+            border-radius: 50%;
+        }
+        .results-hero::after {
+            content: '';
+            position: absolute; bottom: -60px; right: 80px;
+            width: 140px; height: 140px;
+            background: rgba(255,255,255,.06);
+            border-radius: 50%;
+        }
+        .results-hero h1 { margin: 0 0 6px; font-size: 1.8rem; font-weight: 700; position:relative;z-index:1; }
+        .results-hero p  { margin: 0; opacity: .85; font-size: .95rem; position:relative;z-index:1; }
+        .hero-icon { font-size: 3.5rem; opacity: .15; position:absolute; right:2.5rem; top:50%; transform:translateY(-50%); }
+
+        /* ── Filter card ─────────────────────────────────────────── */
+        .filter-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,.07);
+            margin-bottom: 2rem;
+            border: 1px solid #e8edf3;
+        }
+        .filter-card-title {
+            font-size: .8rem; font-weight: 700; color: #9aa5b4;
+            text-transform: uppercase; letter-spacing: 1px;
+            margin: 0 0 1rem;
+        }
+        .filter-row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+        .filter-group { flex: 1; min-width: 180px; }
+        .filter-group label { display:block; margin-bottom:6px; font-weight:600; font-size:.85rem; color:#374151; }
+        .filter-group select {
+            width:100%; padding:10px 14px; border:2px solid #e5e7eb;
+            border-radius:8px; font-size:.9rem; background:#fff;
+            transition: border-color .2s, box-shadow .2s; outline:none; cursor:pointer;
+        }
+        .filter-group select:focus { border-color:#4a90e2; box-shadow:0 0 0 3px rgba(74,144,226,.15); }
+        .btn-fetch {
+            background: linear-gradient(135deg,#1565c0,#4a90e2);
+            color: white; border:none; border-radius:8px;
+            padding: 10px 22px; font-size:.9rem; font-weight:600;
+            cursor: pointer; display:flex; align-items:center; gap:8px;
+            transition: all .25s; box-shadow:0 4px 12px rgba(74,144,226,.35);
+            white-space: nowrap;
+        }
+        .btn-fetch:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(74,144,226,.45); }
+        .btn-fetch:disabled { background:#d1d5db; cursor:not-allowed; transform:none; box-shadow:none; }
+
+        /* ── Stat tiles ──────────────────────────────────────────── */
+        .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+        .stat-tile {
+            background: white; border-radius:12px; padding:1.25rem;
+            text-align:center; border:1px solid #e8edf3;
+            box-shadow:0 2px 8px rgba(0,0,0,.05);
+            transition: transform .2s, box-shadow .2s;
+        }
+        .stat-tile:hover { transform:translateY(-3px); box-shadow:0 6px 16px rgba(0,0,0,.1); }
+        .stat-tile .tile-icon { font-size:1.6rem; margin-bottom:.5rem; }
+        .stat-tile .tile-val  { font-size:1.6rem; font-weight:800; margin:.25rem 0; }
+        .stat-tile .tile-lbl  { font-size:.75rem; color:#9aa5b4; font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+        .tile-blue  .tile-val { color:#4a90e2; } .tile-blue  .tile-icon { color:#4a90e2; }
+        .tile-green .tile-val { color:#27ae60; } .tile-green .tile-icon { color:#27ae60; }
+        .tile-orange.tile-val { color:#f39c12; } .tile-orange .tile-icon { color:#f39c12; }
+        .tile-red   .tile-val { color:#e74c3c; } .tile-red   .tile-icon { color:#e74c3c; }
+
+        /* ── Results table card ──────────────────────────────────── */
+        .table-card {
+            background:white; border-radius:12px; overflow:hidden;
+            box-shadow:0 2px 12px rgba(0,0,0,.07); border:1px solid #e8edf3;
+        }
+        .table-card-header {
+            padding:1.1rem 1.5rem; border-bottom:1px solid #f0f4f8;
+            display:flex; justify-content:space-between; align-items:center;
+            background:#fafbfc;
+        }
+        .table-card-header h3 { margin:0; font-size:1rem; color:#1f2937; font-weight:700; }
+        .table-card-header .badge-info {
+            background:#ebf5fb; color:#1565c0;
+            padding:4px 12px; border-radius:20px; font-size:.8rem; font-weight:600;
+        }
+        table.results-tbl { width:100%; border-collapse:collapse; }
+        table.results-tbl thead th {
+            background:#f8fafc; padding:12px 16px; text-align:left;
+            font-size:.78rem; font-weight:700; color:#64748b;
+            text-transform:uppercase; letter-spacing:.5px;
+            border-bottom:2px solid #e8edf3;
+        }
+        table.results-tbl tbody td { padding:13px 16px; border-bottom:1px solid #f1f5f9; font-size:.9rem; color:#374151; }
+        table.results-tbl tbody tr:last-child td { border-bottom:none; }
+        table.results-tbl tbody tr:hover { background:#f8fafc; }
+
+        /* Grade pills */
+        .grade-pill {
+            display:inline-flex; align-items:center; justify-content:center;
+            width:32px; height:32px; border-radius:50%; font-weight:800; font-size:.85rem;
+        }
+        .g-A { background:#d1fae5; color:#065f46; }
+        .g-B { background:#dbeafe; color:#1e40af; }
+        .g-C { background:#fef9c3; color:#854d0e; }
+        .g-D { background:#ffedd5; color:#9a3412; }
+        .g-F { background:#fee2e2; color:#991b1b; }
+
+        /* Status badges */
+        .status-pill {
+            padding:3px 10px; border-radius:20px; font-size:.78rem; font-weight:600;
+        }
+        .s-passed  { background:#d1fae5; color:#065f46; }
+        .s-failed  { background:#fee2e2; color:#991b1b; }
+        .s-pending { background:#fef9c3; color:#854d0e; }
+
+        /* Progress bar for CA score */
+        .score-bar-wrap { display:flex; align-items:center; gap:10px; }
+        .score-bar-track {
+            flex:1; height:6px; background:#f0f4f8; border-radius:3px; overflow:hidden; min-width:60px;
+        }
+        .score-bar-fill { height:100%; border-radius:3px; transition: width .8s ease; }
+        .bar-green { background:linear-gradient(90deg,#27ae60,#2ecc71); }
+        .bar-yellow{ background:linear-gradient(90deg,#f39c12,#f1c40f); }
+        .bar-red   { background:linear-gradient(90deg,#c0392b,#e74c3c); }
+        .score-num { font-weight:700; min-width:36px; text-align:right; font-size:.85rem; }
+
+        /* Empty / loading states */
+        .empty-state {
+            text-align:center; padding:4rem 2rem; color:#9aa5b4;
+        }
+        .empty-state .empty-icon { font-size:3.5rem; margin-bottom:1rem; opacity:.4; }
+        .empty-state p { font-size:.95rem; }
+        .loading-state { text-align:center; padding:3rem 2rem; }
+        .loading-ring {
+            width:44px; height:44px; margin:0 auto 1rem;
+            border:4px solid #e5e7eb; border-top:4px solid #4a90e2;
+            border-radius:50%; animation:spin 1s linear infinite;
+        }
+        @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+        @media(max-width:768px){
+            .stats-row{grid-template-columns:repeat(2,1fr)}
+            .filter-row{flex-direction:column}
+            .filter-group{width:100%}
+            .ca-page{padding:1rem}
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-graduation-cap"></i> RHIBMSCARE</h2>
+            <p>RHIBMS UNIVERSITY-BUEA</p>
+        </div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="notifications.html"><i class="fas fa-bell"></i><span>Notifications</span><span class="notification-badge">3</span></a></li>
+            <li class="active"><a href="ca.html"><i class="fas fa-file-alt"></i><span>CA Results</span></a></li>
+            <li><a href="final-results.html"><i class="fas fa-graduation-cap"></i><span>Final Results</span></a></li>
+            <li><a href="profile.html"><i class="fas fa-user"></i><span>My Profile</span></a></li>
+            <li><a href="account-settings.html"><i class="fas fa-cog"></i><span>Account Settings</span></a></li>
+            <li><a href="support.html"><i class="fas fa-headset"></i><span>RHIBMS Support</span></a></li>
+            <li><a href="found-it.html"><i class="fas fa-search-location"></i><span>Found It!</span></a></li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="top-bar-right">
+                <div class="profile-dropdown">
+                    <div class="profile-info" id="profileDropdown">
+                        <div class="profile-avatar" id="profileAvatar"><i class="fas fa-user"></i></div>
+                        <div class="profile-details">
+                            <h3 id="userFullName">Loading...</h3>
+                            <p id="userEmail">user@example.com</p>
+                        </div>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <ul class="dropdown-links">
+                            <li><a href="profile.html"><i class="fas fa-user"></i> View Profile</a></li>
+                            <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <div class="ca-page">
+
+                <!-- Hero -->
+                <div class="results-hero">
+                    <i class="fas fa-file-alt hero-icon"></i>
+                    <h1><i class="fas fa-clipboard-list" style="margin-right:10px;"></i>Continuous Assessment Results</h1>
+                    <p>Select a period below to view your CA scores and performance summary</p>
+                </div>
+
+                <!-- Filter card -->
+                <div class="filter-card">
+                    <p class="filter-card-title"><i class="fas fa-filter" style="margin-right:6px;"></i>Select Period</p>
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="academicYear">Academic Year</label>
+                            <select id="academicYear">
+                                <option value="">-- Select Year --</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="semester">Semester</label>
+                            <select id="semester">
+                                <option value="">-- Select Semester --</option>
+                                <option value="1">First Semester</option>
+                                <option value="2">Second Semester</option>
+                            </select>
+                        </div>
+                        <button id="getResultsBtn" class="btn-fetch" disabled>
+                            <i class="fas fa-search"></i> View CA Results
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats row (shown after results load) -->
+                <div class="stats-row" id="statsRow" style="display:none;">
+                    <div class="stat-tile tile-blue">
+                        <div class="tile-icon"><i class="fas fa-book-open"></i></div>
+                        <div class="tile-val" id="statTotal">0</div>
+                        <div class="tile-lbl">Courses</div>
+                    </div>
+                    <div class="stat-tile tile-green">
+                        <div class="tile-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="tile-val" id="statPassed">0</div>
+                        <div class="tile-lbl">Passed</div>
+                    </div>
+                    <div class="stat-tile tile-red">
+                        <div class="tile-icon"><i class="fas fa-times-circle"></i></div>
+                        <div class="tile-val" id="statFailed">0</div>
+                        <div class="tile-lbl">Failed</div>
+                    </div>
+                    <div class="stat-tile tile-orange">
+                        <div class="tile-icon"><i class="fas fa-star-half-alt"></i></div>
+                        <div class="tile-val" id="statAvg">0%</div>
+                        <div class="tile-lbl">Average CA</div>
+                    </div>
+                </div>
+
+                <!-- Table card -->
+                <div class="table-card" id="tableCard" style="display:none;">
+                    <div class="table-card-header">
+                        <h3><i class="fas fa-table" style="margin-right:8px;color:#4a90e2;"></i>CA Score Breakdown</h3>
+                        <span class="badge-info" id="periodLabel">–</span>
+                    </div>
+                    <div id="tableWrap">
+                        <div class="loading-state" id="loadingState" style="display:none;">
+                            <div class="loading-ring"></div>
+                            <p style="color:#9aa5b4;">Fetching your results…</p>
+                        </div>
+                        <div class="empty-state" id="emptyState">
+                            <div class="empty-icon"><i class="fas fa-search"></i></div>
+                            <p>Select a year and semester above to load your CA results.</p>
+                        </div>
+                        <div id="noDataState" class="empty-state" style="display:none;">
+                            <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+                            <p>No CA results found for the selected period.</p>
+                            <a href="support.html" style="color:#4a90e2;font-weight:600;font-size:.9rem;">Contact support →</a>
+                        </div>
+                        <table class="results-tbl" id="resultsTable" style="display:none;">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Code</th>
+                                    <th>Course Title</th>
+                                    <th>Credits</th>
+                                    <th>CA Score (30)</th>
+                                    <th>Grade</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div><!-- .ca-page -->
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    // Auth
+    const u=JSON.parse(localStorage.getItem('currentUser'));
+    if(!u){window.location.href='index.html';return;}
+    document.getElementById('userFullName').textContent=u.fullName||'Student';
+    document.getElementById('userEmail').textContent=u.email||'';
+    if(u.avatar)document.getElementById('profileAvatar').innerHTML=`<img src="${u.avatar}" alt="">`;
+
+    // Dropdown
+    const pd=document.getElementById('profileDropdown'),dm=document.getElementById('dropdownMenu');
+    pd.addEventListener('click',e=>{e.stopPropagation();dm.style.display=dm.style.display==='block'?'none':'block';});
+    document.addEventListener('click',()=>dm.style.display='none');
+    document.getElementById('logoutBtn').addEventListener('click',e=>{e.preventDefault();localStorage.removeItem('currentUser');window.location.href='index.html';});
+
+    // Academic years
+    const yr=document.getElementById('academicYear');
+    const cy=new Date().getFullYear();
+    for(let y=cy+1;y>=cy-5;y--){
+        const o=document.createElement('option');
+        o.value=`${y-1}/${y}`;o.textContent=`${y-1}/${y}`;yr.appendChild(o);
+    }
+    const cm=new Date().getMonth();
+    yr.value=cm>=8?`${cy}/${cy+1}`:`${cy-1}/${cy}`;
+
+    // Validate
+    function validate(){
+        document.getElementById('getResultsBtn').disabled=!(yr.value&&document.getElementById('semester').value);
+    }
+    yr.addEventListener('change',validate);
+    document.getElementById('semester').addEventListener('change',validate);
+    validate();
+
+    // Fetch & render
+    document.getElementById('getResultsBtn').addEventListener('click',function(){
+        const year=yr.value,sem=document.getElementById('semester').value;
+        const semName=sem==='1'?'First Semester':'Second Semester';
+
+        document.getElementById('tableCard').style.display='block';
+        document.getElementById('statsRow').style.display='none';
+        document.getElementById('loadingState').style.display='block';
+        document.getElementById('emptyState').style.display='none';
+        document.getElementById('noDataState').style.display='none';
+        document.getElementById('resultsTable').style.display='none';
+        document.getElementById('periodLabel').textContent=`${year} • ${semName}`;
+
+        setTimeout(()=>{
+            document.getElementById('loadingState').style.display='none';
+            const data=getMockCA(year,sem);
+            if(!data.length){document.getElementById('noDataState').style.display='block';return;}
+            renderResults(data);
+        },900);
+    });
+
+    function renderResults(data){
+        const tbody=document.getElementById('resultsBody');
+        tbody.innerHTML='';
+        let passed=0,failed=0,sumCA=0;
+        data.forEach((r,i)=>{
+            const pct=Math.round((r.ca/30)*100);
+            const barClass=pct>=70?'bar-green':pct>=50?'bar-yellow':'bar-red';
+            const gradeClass='g-'+r.grade.charAt(0);
+            const statusClass=r.status==='Passed'?'s-passed':r.status==='Failed'?'s-failed':'s-pending';
+            if(r.status==='Passed')passed++;else failed++;
+            sumCA+=r.ca;
+            tbody.innerHTML+=`
+                <tr>
+                    <td style="color:#9aa5b4;font-size:.8rem;">${i+1}</td>
+                    <td><span style="font-weight:700;color:#1f2937;">${r.code}</span></td>
+                    <td>${r.title}</td>
+                    <td style="text-align:center;color:#64748b;">${r.credits}</td>
+                    <td>
+                        <div class="score-bar-wrap">
+                            <div class="score-bar-track"><div class="score-bar-fill ${barClass}" style="width:${pct}%"></div></div>
+                            <span class="score-num">${r.ca}/30</span>
+                        </div>
+                    </td>
+                    <td style="text-align:center;"><span class="grade-pill ${gradeClass}">${r.grade}</span></td>
+                    <td><span class="status-pill ${statusClass}">${r.status}</span></td>
+                </tr>`;
+        });
+        document.getElementById('resultsTable').style.display='table';
+        // Stats
+        document.getElementById('statTotal').textContent=data.length;
+        document.getElementById('statPassed').textContent=passed;
+        document.getElementById('statFailed').textContent=failed;
+        document.getElementById('statAvg').textContent=Math.round((sumCA/data.length/30)*100)+'%';
+        document.getElementById('statsRow').style.display='grid';
+    }
+
+    function getMockCA(year,sem){
+        if(sem==='3')return[];
+        const courses=[
+            {code:'CS101',title:'Intro to Computer Science',credits:3},
+            {code:'MATH201',title:'Advanced Mathematics',credits:4},
+            {code:'PHYS101',title:'Physics Fundamentals',credits:4},
+            {code:'ENG101',title:'English Composition',credits:3},
+            {code:'CHEM101',title:'General Chemistry',credits:4}
+        ];
+        const grades=['A','A','B+','B','C+','C','D','F'];
+        return courses.map(c=>{
+            const ca=Math.floor(Math.random()*16)+14; // 14-29
+            let grade;
+            const p=Math.round((ca/30)*100);
+            if(p>=90)grade='A+';else if(p>=80)grade='A';else if(p>=70)grade='B+';
+            else if(p>=60)grade='B';else if(p>=50)grade='C';else if(p>=45)grade='D';else grade='F';
+            return{...c,ca,grade,status:ca>=15?'Passed':'Failed'};
+        });
+    }
+});
+</script>
+<script type="module">
+import{getCurrentRegistration,calculateGrade,calculateStatus}from'./js/utils.js';
+document.addEventListener('DOMContentLoaded',function(){
+    const reg=getCurrentRegistration();
+    if(!reg||!reg.courses||!reg.courses.length)return;
+    const tbody=document.getElementById('resultsBody');
+    tbody.innerHTML='';
+    reg.courses.forEach((course,i)=>{
+        const ca=course.caMarks||0;
+        const pct=Math.round((ca/30)*100);
+        const barClass=pct>=70?'bar-green':pct>=50?'bar-yellow':'bar-red';
+        const g=(course.grade||'N/A').charAt(0);
+        const gradeClass='g-'+(g==='N'?'F':g);
+        const st=course.status||'Pending';
+        const statusClass=st==='Passed'?'s-passed':st==='Failed'?'s-failed':'s-pending';
+        tbody.innerHTML+=`
+            <tr>
+                <td style="color:#9aa5b4;font-size:.8rem;">${i+1}</td>
+                <td><span style="font-weight:700;color:#1f2937;">${course.code}</span></td>
+                <td>${course.title}</td>
+                <td style="text-align:center;color:#64748b;">${course.credits}</td>
+                <td>
+                    <div class="score-bar-wrap">
+                        <div class="score-bar-track"><div class="score-bar-fill ${barClass}" style="width:${pct}%"></div></div>
+                        <span class="score-num">${ca}/30</span>
+                    </div>
+                </td>
+                <td style="text-align:center;"><span class="grade-pill ${gradeClass}">${course.grade||'N/A'}</span></td>
+                <td><span class="status-pill ${statusClass}">${st}</span></td>
+            </tr>`;
+    });
+    document.getElementById('resultsTable').style.display='table';
+    document.getElementById('tableCard').style.display='block';
+    document.getElementById('emptyState').style.display='none';
+});
+</script>
+</body>
+</html>

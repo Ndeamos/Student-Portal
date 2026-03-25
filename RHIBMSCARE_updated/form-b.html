@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Form B - Course Registration | RHIBMSCARE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .form-b-container {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-b-header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-b-header h1 {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-b-content {
+            padding: 20px;
+        }
+
+        /* ... (rest of the CSS styles from the provided code) ... */
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-graduation-cap"></i> RHIBMSCARE</h2>
+                <p>Student Portal</p>
+            </div>
+            <nav class="nav-links">
+                <ul>
+                    <li>
+                        <a href="dashboard.html" class="active">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="profile.html">
+                            <i class="fas fa-user"></i>
+                            <span>My Profile</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="form-b.html">
+                            <i class="fas fa-file-import"></i>
+                            <span>Register Courses</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="registered-courses.html">
+                            <i class="fas fa-book"></i>
+                            <span>My Registered Courses</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="support.html">
+                            <i class="fas fa-ticket-alt"></i>
+                            <span>Support Tickets</span>
+                        </a>
+                    </li>
+                <li>
+                    <a href="found-it.html">
+                        <i class="fas fa-search-location"></i>
+                        <span>Found It!</span>
+                    </a>
+                </li>
+                    <li>
+                        <a href="account-settings.html">
+                            <i class="fas fa-cog"></i>
+                            <span>Account Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <p>© 2025 RHIBMSCARE</p>
+            </div>
+        </aside>
+        
+        <div class="main-content">
+            <!-- Form B Content -->
+            <div class="form-b-container">
+                <div class="form-b-header">
+                    <div>
+                        <h1><i class="fas fa-file-alt"></i> Form B - Course Registration</h1>
+                    </div>
+                    <div class="form-actions">
+                        <button id="printFormB" class="btn btn-primary">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                        <button id="downloadFormB" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Download PDF
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Student Information Section -->
+                <div class="form-b-content">
+                    <!-- Info Banner -->
+                    <div class="info-banner">
+                        <i class="fas fa-info-circle"></i> View your registered courses for the selected academic year and semester.
+                    </div>
+
+                    <!-- Student Information Section -->
+                    <div class="student-info-section">
+                        <div class="student-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Name:</span>
+                                <span class="detail-value" id="studentName">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Registration Number:</span>
+                                <span class="detail-value" id="studentRegNo">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Program:</span>
+                                <span class="detail-value" id="studentProgram">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Level:</span>
+                                <span class="detail-value" id="studentLevel">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="academic-session">
+                            <div class="detail-row">
+                                <span class="detail-label">Academic Year:</span>
+                                <span class="detail-value" id="academicYearValue">2025/2026</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Semester:</span>
+                                <span class="detail-value" id="semesterValue">First Semester</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Date:</span>
+                                <span class="detail-value" id="formDate">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Stats -->
+                    <div class="dashboard-stats">
+                        <!-- Total Credits Card -->
+                        <div class="stat-card success">
+                            <div class="stat-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="stat-value" id="totalCreditsCard">0</div>
+                            <div class="stat-label">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Total Registered Credits</span>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar" id="creditsProgress" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Required Credits Card -->
+                        <div class="stat-card info">
+                            <div class="stat-icon">
+                                <i class="fas fa-bullseye"></i>
+                            </div>
+                            <div class="stat-value" id="requiredCredits">15</div>
+                            <div class="stat-label">
+                                <i class="fas fa-flag"></i>
+                                <span>Required Credits</span>
+                            </div>
+                        </div>
+
+                        <!-- Status Card -->
+                        <div class="stat-card" id="registrationStatus">
+                            <div class="stat-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <div class="stat-value">Incomplete</div>
+                            <div class="stat-label">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Registration Status</span>
+                            </div>
+                        </div>
+
+                        <!-- Courses Count Card -->
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="stat-value" id="coursesCount">0</div>
+                            <div class="stat-label">
+                                <i class="fas fa-list"></i>
+                                <span>Courses Registered</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Registered Courses Section -->
+                    <div class="registered-courses-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-book"></i> Registered Courses</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="courses-table">
+                                <thead>
+                                    <tr>
+                                        <th>Course Code</th>
+                                        <th>Course Title</th>
+                                        <th>Credits</th>
+                                        <th>Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="registeredCoursesList">
+                                    <!-- Registered courses will be populated here -->
+                                </tbody>
+                            </table>
+                            <div id="noCoursesMessage" class="no-courses-message">
+                                <i class="fas fa-info-circle"></i>
+                                <p>No courses registered yet. Please register courses from the Course Registration page.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Registered Courses Table -->
+                  <div class="registered-courses-section">
+    <div class="section-header">
+        <h3><i class="fas fa-book"></i> Registered Courses</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="courses-table">
+            <thead>
+                <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Credits</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody id="registeredCoursesList">
+                <!-- Registered courses will be populated here -->
+            </tbody>
+        </table>
+        <div id="noCoursesMessage" class="no-courses-message">
+            <i class="fas fa-info-circle"></i>
+            <p>No courses registered yet. Please register courses from the Course Registration page.</p>
+        </div>
+    </div>
+</div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/form-b.js"></script>
+</body>
+</html>
